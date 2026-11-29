@@ -1,0 +1,56 @@
+<section class="panel narrow">
+  <h1>{{ isEdit ? 'Editar paciente' : 'Cadastrar paciente' }}</h1>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="fields two">
+        <div class="f">
+          <label for="name">Nome completo</label>
+          <input id="name" formControlName="name" autocomplete="off" />
+          @if (invalid('name')) { <small class="field-error">Informe o nome.</small> }
+          @if (errors()['name']) { <small class="field-error">{{ errors()['name'] }}</small> }
+        </div>
+        <div class="f">
+          <label for="birthDate">Data de nascimento</label>
+          <input id="birthDate" type="date" formControlName="birthDate" [max]="maxDate" />
+          @if (invalid('birthDate')) { <small class="field-error">Informe uma data no passado.</small> }
+          @if (errors()['birthDate']) { <small class="field-error">{{ errors()['birthDate'] }}</small> }
+        </div>
+      </div>
+      <small class="muted">A idade é calculada pela data de nascimento e entra na classificação de risco.</small>
+    </fieldset>
+
+    <fieldset formGroupName="address">
+      <legend>Endereço</legend>
+      <div class="f">
+        <label for="street">Rua e número</label>
+        <input id="street" formControlName="street" />
+        @if (invalid('address.street')) { <small class="field-error">Informe a rua.</small> }
+        @if (errors()['address.street']) { <small class="field-error">{{ errors()['address.street'] }}</small> }
+      </div>
+      <div class="fields city-state">
+        <div class="f">
+          <label for="city">Cidade</label>
+          <input id="city" formControlName="city" />
+          @if (invalid('address.city')) { <small class="field-error">Informe a cidade.</small> }
+          @if (errors()['address.city']) { <small class="field-error">{{ errors()['address.city'] }}</small> }
+        </div>
+        <div class="f">
+          <label for="state">UF</label>
+          <input id="state" formControlName="state" maxlength="2" placeholder="PE" class="uppercase" />
+          @if (invalid('address.state')) { <small class="field-error">Informe a UF.</small> }
+          @if (errors()['address.state']) { <small class="field-error">{{ errors()['address.state'] }}</small> }
+        </div>
+      </div>
+    </fieldset>
+
+    <p class="form-error" role="alert">{{ error() }}</p>
+    <div class="btns">
+      <button class="btn" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Salvando…' : isEdit ? 'Salvar alterações' : 'Cadastrar e iniciar triagem' }}
+      </button>
+      <a class="btn ghost" [routerLink]="isEdit ? ['/patients', id()] : ['/patients']">Cancelar</a>
+    </div>
+  </form>
+</section>

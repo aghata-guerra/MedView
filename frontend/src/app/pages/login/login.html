@@ -1,0 +1,29 @@
+<section class="panel auth-card" aria-labelledby="loginTitle">
+  <app-logo />
+  <h1 id="loginTitle">Entrar</h1>
+  <p class="muted">Triagem clínica de pacientes com diabetes e hipertensão. Acesso restrito a médicos.</p>
+
+  @if (expired()) {
+    <p class="notice">Sua sessão expirou. Entre novamente.</p>
+  }
+  @if (registered()) {
+    <p class="notice ok">Conta criada. Entre com seu e-mail e senha.</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="f">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" formControlName="email" autocomplete="username" />
+    </div>
+    <div class="f">
+      <label for="password">Senha</label>
+      <input id="password" type="password" formControlName="password" autocomplete="current-password" />
+    </div>
+    <p class="form-error" role="alert">{{ error() }}</p>
+    <button class="btn block" type="submit" [disabled]="loading()">
+      {{ loading() ? 'Entrando…' : 'Entrar' }}
+    </button>
+  </form>
+
+  <p class="muted auth-switch">Ainda não tem conta? <a routerLink="/register">Criar conta de médico</a></p>
+</section>

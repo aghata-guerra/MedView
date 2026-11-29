@@ -1,0 +1,66 @@
+@if (error()) {
+  <p class="notice error">{{ error() }}</p>
+}
+
+@if (patient(); as p) {
+  <section class="panel patient-card">
+    <div class="patient-id">
+      <span class="ini">{{ p.name.charAt(0) }}</span>
+      <div>
+        <h2 class="title">{{ p.name }}</h2>
+        <p class="muted">
+          {{ age(p.birthDate) }} anos · nascido(a) em {{ formatDate(p.birthDate) }} ·
+          {{ p.address.street }}, {{ p.address.city }}/{{ p.address.state }}
+        </p>
+      </div>
+    </div>
+    <div class="btns">
+      <a class="btn" [routerLink]="['/assessment', p.id]">Nova avaliação</a>
+      <a class="btn ghost" [routerLink]="['/patients', p.id, 'edit']">Editar</a>
+      <button class="btn ghost danger" type="button" (click)="delete()">Excluir</button>
+    </div>
+  </section>
+}
+
+@if (history().length >= 2) {
+  <section class="panel" aria-labelledby="evolutionTitle">
+    <h2 id="evolutionTitle">Evolução</h2>
+    <apx-chart
+      [series]="chartSeries()"
+      [chart]="chart"
+      [xaxis]="{ categories: chartCategories() }"
+      [colors]="chartColors"
+      [stroke]="{ width: 3, curve: 'smooth' }"
+      [markers]="{ size: 4 }"
+      [grid]="gridOptions"
+      [legend]="{ position: 'bottom' }"
+    />
+  </section>
+}
+
+<section class="panel" aria-labelledby="historyTitle">
+  <h2 id="historyTitle">Histórico de triagens <span class="muted">({{ history().length }})</span></h2>
+
+  <div class="list">
+    @for (item of history(); track item.triage.id) {
+      <a class="row" [routerLink]="['/triages', item.triage.id]">
+        <span class="grow">
+          <b>{{ formatDateTime(item.triage.triagedAt) }}</b>
+          <small>
+            PA {{ item.triage.systolicPressure }}/{{ item.triage.diastolicPressure }} mmHg ·
+            Glicemia {{ item.triage.glucoseMgDl }} mg/dL ({{ item.triage.fasting ? 'jejum' : 'casual' }}) ·
+            por {{ item.triage.doctorName }}
+          </small>
+          @if (comorbidities(item.triage).length) {
+            <span class="chips">
+              @for (c of comorbidities(item.triage); track c) { <span class="pill">{{ c }}</span> }
+            </span>
+          }
+        </span>
+        <app-risk-badge [level]="item.risk.level" />
+      </a>
+    } @empty {
+      <p class="muted">{{ loading() ? 'Carregando…' : 'Nenhuma triagem registrada para este paciente.' }}</p>
+    }
+  </div>
+</section>

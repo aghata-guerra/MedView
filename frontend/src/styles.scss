@@ -1,1 +1,768 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * MedView global styles — light theme, same look as the static prototype (styles.css).
+ * All colors live in the variables below.
+ */
+:root {
+  --bg: #eef0f4;
+  --card: #fff;
+  --soft: #f5f6f9;
+  --line: #e4e7ee;
+  --ink: #12151c;
+  --mute: #667085;
+  --brand: #0a6cf2;
+  --on-brand: #fff;
+  --warn-bg: #fff4ec;
+
+  /* Risk levels (also used by the charts, see shared/chart-theme.ts) */
+  --risk-low: #12a150;
+  --risk-moderate: #b7791f;
+  --risk-high: #d9480f;
+  --risk-critical: #c81e3a;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px/1.45 'Plus Jakarta Sans',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+}
+a {
+  color: var(--brand);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Layout ---------- */
+.app {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px;
+}
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.app-header > a:hover {
+  text-decoration: none;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.logo svg {
+  width: 34px;
+  height: 34px;
+}
+nav {
+  display: flex;
+  gap: 4px;
+  background: var(--card);
+  padding: 5px;
+  border-radius: 999px;
+  margin: 0 auto;
+}
+nav a {
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+nav a:hover {
+  text-decoration: none;
+  background: var(--soft);
+}
+nav a.active,
+nav a.active:hover {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+/* Space between the blocks of each page (pages are rendered inside <main>) */
+main > * > * + * {
+  margin-top: 20px;
+}
+
+/* Doctor name next to the avatar (like the unit label in the prototype) */
+.who-header {
+  text-align: right;
+  font-size: 13px;
+  color: var(--mute);
+}
+.who-header b {
+  display: block;
+  color: var(--ink);
+}
+
+/* ---------- Doctor menu ---------- */
+.user-menu {
+  position: relative;
+}
+.avatar {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--on-brand);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+.avatar:hover {
+  filter: brightness(1.1);
+}
+.avatar::after {
+  content: '';
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--risk-low);
+  border: 2px solid var(--bg);
+}
+.user-panel {
+  position: absolute;
+  right: 0;
+  top: 54px;
+  min-width: 250px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  padding: 16px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.user-panel .who b {
+  font-size: 15px;
+}
+.user-panel .who span {
+  display: block;
+  color: var(--mute);
+  font-size: 12.5px;
+}
+.user-panel .logout {
+  margin-top: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--soft);
+  font-weight: 600;
+}
+.user-panel .logout:hover {
+  background: var(--line);
+}
+
+/* ---------- Building blocks ---------- */
+.panel {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 20px;
+}
+.panel h2 {
+  margin: 0 0 14px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.panel.narrow {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.page-head p {
+  margin: 0;
+}
+.grid {
+  display: grid;
+  gap: 20px;
+}
+.g2-equal {
+  grid-template-columns: 1fr 1fr;
+}
+.g2 {
+  grid-template-columns: 1.2fr 1fr;
+}
+.gform {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: start;
+}
+.result-side {
+  position: sticky;
+  top: 20px;
+}
+.panel h3 {
+  margin: 16px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.panel h2.title {
+  margin: 0 0 2px;
+}
+
+/* Chart header numbers and trend arrows (prototype style) */
+.chart-summary {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.chart-summary b {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.chart-summary small {
+  display: block;
+  color: var(--mute);
+}
+.better {
+  color: var(--risk-low);
+}
+.worse {
+  color: var(--risk-high);
+}
+
+/* Stratification bar */
+.bar {
+  display: flex;
+  height: 34px;
+  border-radius: 12px;
+  overflow: hidden;
+  gap: 2px;
+}
+.bar div {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 12px;
+  min-width: 0;
+}
+.key {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  color: var(--mute);
+  font-size: 12.5px;
+}
+.key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.muted {
+  color: var(--mute);
+  font-size: 12.5px;
+}
+.ink {
+  color: var(--ink);
+}
+.capitalize::first-letter {
+  text-transform: uppercase;
+}
+.uppercase {
+  text-transform: uppercase;
+}
+.right {
+  text-align: right;
+}
+.note {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+/* KPI cards */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+.kpi {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 16px;
+}
+.kpi span {
+  color: var(--mute);
+  font-size: 12.5px;
+}
+.kpi b {
+  display: block;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+  color: var(--ink);
+}
+.kpi small {
+  color: var(--mute);
+}
+
+/* Risk badge */
+.badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 12px;
+  color: #fff;
+  white-space: nowrap;
+}
+.risk-low {
+  background: var(--risk-low);
+}
+.risk-moderate {
+  background: var(--risk-moderate);
+}
+.risk-high {
+  background: var(--risk-high);
+}
+.risk-critical {
+  background: var(--risk-critical);
+}
+
+/* Buttons */
+.btns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.btn {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 600;
+  text-align: center;
+}
+.btn:hover {
+  text-decoration: none;
+  filter: brightness(1.1);
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.btn.ghost {
+  background: var(--soft);
+  color: var(--ink);
+}
+.btn.danger {
+  color: var(--risk-critical);
+}
+.btn.small {
+  padding: 6px 12px;
+  font-size: 12.5px;
+}
+.btn.block {
+  width: 100%;
+}
+
+/* Lists and tables */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--ink);
+}
+.row:hover {
+  text-decoration: none;
+  background: var(--line);
+}
+button.row {
+  width: 100%;
+  text-align: left;
+}
+.row .grow {
+  flex: 1;
+  min-width: 0;
+}
+.row small {
+  color: var(--mute);
+  display: block;
+}
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.pill {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--mute);
+}
+.ini {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--brand);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 18px;
+  flex: none;
+}
+.ini.small {
+  width: 38px;
+  height: 38px;
+  font-size: 15px;
+  background: var(--card);
+}
+.tools {
+  flex-wrap: wrap;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.tools input {
+  flex: 1;
+}
+.tools select {
+  width: auto;
+}
+.wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th {
+  font-weight: 600;
+  color: var(--mute);
+  text-align: left;
+  font-size: 12.5px;
+  padding: 8px;
+}
+td {
+  padding: 10px 8px;
+  border-top: 1px solid var(--line);
+}
+tbody tr {
+  cursor: pointer;
+}
+tbody tr:hover,
+tbody tr:focus-visible {
+  background: var(--soft);
+}
+tbody tr.empty {
+  cursor: default;
+  color: var(--mute);
+}
+
+/* Forms */
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 18px 0 0;
+}
+legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+  padding: 0;
+}
+.fields {
+  display: grid;
+  gap: 12px;
+}
+.fields.two {
+  grid-template-columns: 1fr 1fr;
+}
+.fields.city-state {
+  grid-template-columns: 1fr 90px;
+  margin-top: 12px;
+}
+.f label,
+.f .label {
+  display: block;
+  font-size: 12px;
+  color: var(--mute);
+  margin-bottom: 4px;
+}
+.f + .f {
+  margin-top: 12px;
+}
+.fields .f + .f {
+  margin-top: 0;
+}
+input:not([type='checkbox'], [type='radio']),
+select,
+textarea {
+  width: 100%;
+  background: var(--soft);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+input.ng-touched.ng-invalid {
+  border-color: var(--risk-critical);
+}
+textarea {
+  resize: vertical;
+}
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.checks label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--soft);
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 14px;
+  margin: 0;
+}
+.checks input {
+  accent-color: var(--brand);
+}
+.field-error,
+.form-error {
+  display: block;
+  color: var(--risk-critical);
+  font-size: 12.5px;
+  margin-top: 4px;
+}
+.form-error {
+  min-height: 1.3em;
+  margin: 14px 0 6px;
+}
+.notice {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--soft);
+  border-left: 4px solid var(--brand);
+}
+.notice.ok {
+  border-color: var(--risk-low);
+}
+.notice.error {
+  border-color: var(--risk-critical);
+}
+
+/* ---------- Login / register ---------- */
+.auth-card {
+  max-width: 440px;
+  margin: 64px auto;
+}
+.auth-card .logo {
+  margin-bottom: 18px;
+}
+.auth-card .logo svg {
+  width: 44px;
+  height: 44px;
+}
+.auth-card form {
+  margin-top: 16px;
+}
+.auth-switch {
+  margin: 16px 0 0;
+  text-align: center;
+}
+
+/* ---------- Patient detail ---------- */
+.patient-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.patient-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.patient-id p {
+  margin: 0;
+}
+
+/* ---------- Triage result ---------- */
+.result-grid {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+}
+.result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.result-level {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.result-level .badge {
+  font-size: 18px;
+  padding: 8px 22px;
+}
+.alert {
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin: 8px 0 18px;
+  border-left: 5px solid var(--alert-color);
+  background: color-mix(in srgb, var(--alert-color) 8%, var(--card));
+}
+.alert b {
+  display: block;
+  margin-bottom: 2px;
+}
+.alert-low {
+  --alert-color: var(--risk-low);
+}
+.alert-moderate {
+  --alert-color: var(--risk-moderate);
+}
+.alert-high {
+  --alert-color: var(--risk-high);
+}
+.alert-critical {
+  --alert-color: var(--risk-critical);
+}
+ul.why {
+  margin: 0 0 18px;
+  padding-left: 18px;
+  color: var(--mute);
+}
+ul.why li + li {
+  margin-top: 4px;
+}
+dl.data {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+dl.data dt {
+  color: var(--mute);
+}
+dl.data dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+
+/* ---------- Responsive and print ---------- */
+@media (max-width: 1100px) {
+  .kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+  .g2-equal,
+  .g2,
+  .gform,
+  .result-grid {
+    grid-template-columns: 1fr;
+  }
+  .who-header {
+    display: none;
+  }
+  .result-side {
+    position: static;
+  }
+}
+@media (max-width: 640px) {
+  .app {
+    padding: 12px;
+  }
+  .app-header {
+    flex-wrap: wrap;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+  }
+  .user-menu {
+    margin-left: auto;
+  }
+  .kpis,
+  .fields.two {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media print {
+  .app-header,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .panel {
+    border-color: #ccc;
+  }
+}

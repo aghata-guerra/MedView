@@ -1,0 +1,79 @@
+<section class="panel">
+  <div class="page-head">
+    <h2>Pacientes <span class="muted">({{ rows().length }}, em ordem de prioridade)</span></h2>
+    <a class="btn" routerLink="/patients/new">Cadastrar paciente</a>
+  </div>
+
+  <div class="tools">
+    <input
+      type="search"
+      placeholder="Buscar paciente pelo nome"
+      aria-label="Buscar paciente pelo nome"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+    />
+    <select aria-label="Filtrar por nível de risco" (change)="setLevel($any($event.target).value)">
+      <option value="all">Todos os níveis</option>
+      @for (level of levels; track level) {
+        <option [value]="level">{{ label[level] }}</option>
+      }
+    </select>
+  </div>
+
+  @if (error()) {
+    <p class="notice error">{{ error() }}</p>
+  }
+
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Paciente</th>
+          <th>Condições</th>
+          <th>PA</th>
+          <th>Glicemia</th>
+          <th>Risco</th>
+          <th>Encaminhamento</th>
+          <th>Última triagem</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.patient.id) {
+          <tr tabindex="0" (click)="open(r)" (keydown.enter)="open(r)">
+            <td>
+              <b>{{ r.patient.name }}</b><br />
+              <small class="muted">{{ age(r.patient.birthDate) }} anos</small>
+            </td>
+            <td>{{ conditions(r.latest) }}</td>
+            @if (r.latest && r.risk) {
+              <td>{{ r.latest.systolicPressure }}/{{ r.latest.diastolicPressure }}</td>
+              <td>{{ r.latest.glucoseMgDl }} mg/dL</td>
+              <td><app-risk-badge [level]="r.risk.level" /></td>
+              <td>{{ referralShort[r.risk.level] }}</td>
+              <td>{{ formatDateTime(r.latest.triagedAt) }}</td>
+            } @else {
+              <td>–</td>
+              <td>–</td>
+              <td><span class="muted">Sem triagem</span></td>
+              <td>–</td>
+              <td>–</td>
+            }
+            <td class="right">
+              <a class="btn small" [routerLink]="['/assessment', r.patient.id]" (click)="$event.stopPropagation()">
+                Avaliar
+              </a>
+            </td>
+          </tr>
+        } @empty {
+          <tr class="empty">
+            <td colspan="8">
+              {{ loading() ? 'Carregando…' : all().length ? 'Nenhum paciente com esses filtros.' : 'Nenhum paciente cadastrado ainda.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Clique em um paciente para ver o histórico de triagens.</p>
+</section>

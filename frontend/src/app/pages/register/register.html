@@ -1,0 +1,37 @@
+<section class="panel auth-card" aria-labelledby="registerTitle">
+  <app-logo />
+  <h1 id="registerTitle">Criar conta de médico</h1>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="f">
+      <label for="name">Nome completo</label>
+      <input id="name" formControlName="name" autocomplete="name" />
+      @if (invalid('name')) { <small class="field-error">Informe o nome.</small> }
+      @if (errors()['name']) { <small class="field-error">{{ errors()['name'] }}</small> }
+    </div>
+    <div class="f">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" formControlName="email" autocomplete="email" />
+      @if (invalid('email')) { <small class="field-error">Informe um e-mail válido.</small> }
+      @if (errors()['email']) { <small class="field-error">{{ errors()['email'] }}</small> }
+    </div>
+    <div class="f">
+      <label for="cpf">CPF</label>
+      <input id="cpf" formControlName="cpf" inputmode="numeric" placeholder="000.000.000-00" />
+      @if (invalid('cpf')) { <small class="field-error">Informe o CPF.</small> }
+      @if (errors()['cpf']) { <small class="field-error">{{ errors()['cpf'] }}</small> }
+    </div>
+    <div class="f">
+      <label for="password">Senha (8 a 72 caracteres)</label>
+      <input id="password" type="password" formControlName="password" autocomplete="new-password" />
+      @if (invalid('password')) { <small class="field-error">A senha precisa ter de 8 a 72 caracteres.</small> }
+      @if (errors()['password']) { <small class="field-error">{{ errors()['password'] }}</small> }
+    </div>
+    <p class="form-error" role="alert">{{ error() }}</p>
+    <button class="btn block" type="submit" [disabled]="loading()">
+      {{ loading() ? 'Criando…' : 'Criar conta' }}
+    </button>
+  </form>
+
+  <p class="muted auth-switch">Já tem conta? <a routerLink="/login">Entrar</a></p>
+</section>

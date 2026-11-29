@@ -1,0 +1,63 @@
+@if (error()) {
+  <p class="notice error">{{ error() }}</p>
+}
+
+@if (triage(); as t) {
+  <div class="grid result-grid">
+    <section class="panel result-main" aria-live="polite">
+      @if (risk(); as r) {
+        <div class="result-head" [class]="'tone-' + r.level.toLowerCase()">
+          <div>
+            <span class="muted">Classificação de risco</span>
+            <h1>{{ t.patientName }}</h1>
+          </div>
+          <div class="result-level">
+            <app-risk-badge [level]="r.level" />
+            <small class="muted">pontuação {{ r.score }}</small>
+          </div>
+        </div>
+
+        <div class="alert" [class]="'alert-' + r.level.toLowerCase()">
+          <b>Encaminhamento sugerido</b>
+          {{ r.referral }}
+        </div>
+
+        <h2>Por que este nível</h2>
+        <ul class="why">
+          @for (reason of r.reasons; track reason) {
+            <li>{{ reason }}</li>
+          }
+        </ul>
+      }
+
+      <div class="btns no-print">
+        <a class="btn" [routerLink]="['/patients', t.patientId]">Ver histórico do paciente</a>
+        <a class="btn ghost" routerLink="/patients">Triar outro paciente</a>
+        <button class="btn ghost" type="button" (click)="print()">Imprimir</button>
+      </div>
+      <p class="note">
+        Apoio à decisão: a conduta final é sempre do médico. Classificação simulada até a
+        integração com o backend.
+      </p>
+    </section>
+
+    <section class="panel" aria-labelledby="dataTitle">
+      <h2 id="dataTitle">Dados da triagem</h2>
+      <dl class="data">
+        <dt>Data e hora</dt><dd>{{ formatDateTime(t.triagedAt) }}</dd>
+        <dt>Médico(a)</dt><dd>{{ t.doctorName }}</dd>
+        <dt>Idade na triagem</dt><dd>{{ t.ageAtTriage }} anos</dd>
+        <dt>Pressão arterial</dt><dd>{{ t.systolicPressure }}/{{ t.diastolicPressure }} mmHg</dd>
+        <dt>Glicemia</dt><dd>{{ t.glucoseMgDl }} mg/dL ({{ t.fasting ? 'em jejum' : 'casual' }})</dd>
+        <dt>Diabetes</dt><dd>{{ yesNo(t.diabetes) }}</dd>
+        <dt>Hipertensão</dt><dd>{{ yesNo(t.hypertension) }}</dd>
+        <dt>Doença cardiovascular</dt><dd>{{ yesNo(t.cardiovascularDisease) }}</dd>
+        <dt>Doença renal</dt><dd>{{ yesNo(t.kidneyDisease) }}</dd>
+        <dt>Obesidade</dt><dd>{{ yesNo(t.obesity) }}</dd>
+        @if (t.notes) {
+          <dt>Observações</dt><dd>{{ t.notes }}</dd>
+        }
+      </dl>
+    </section>
+  </div>
+}

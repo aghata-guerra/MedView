@@ -1,0 +1,43 @@
+<div class="app">
+  <header class="app-header">
+    <a routerLink="/home" aria-label="MedView – página inicial"><app-logo /></a>
+
+    <nav aria-label="Principal">
+      <a routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page">Painel</a>
+      <a routerLink="/patients" routerLinkActive="active" ariaCurrentWhenActive="page">Pacientes</a>
+      <a routerLink="/assessment" routerLinkActive="active" ariaCurrentWhenActive="page">Avaliação de risco</a>
+    </nav>
+
+    <div class="who-header">
+      <b>{{ doctor()?.name }}</b>
+      <span>Médico(a)</span>
+    </div>
+
+    <div class="user-menu">
+      <button
+        class="avatar"
+        type="button"
+        aria-haspopup="true"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="userPanel"
+        aria-label="Menu do médico"
+        (click)="toggleMenu()"
+      >
+        {{ initials() }}
+      </button>
+      @if (menuOpen()) {
+        <div class="user-panel" id="userPanel">
+          <div class="who">
+            <b>{{ doctor()?.name }}</b>
+            <span>{{ doctor()?.email }}</span>
+          </div>
+          <button type="button" class="logout" (click)="logout()">Sair</button>
+        </div>
+      }
+    </div>
+  </header>
+
+  <main>
+    <router-outlet />
+  </main>
+</div>

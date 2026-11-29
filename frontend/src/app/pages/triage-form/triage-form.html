@@ -1,0 +1,110 @@
+<div class="grid gform">
+<section class="panel">
+  <h2>Nova avaliação de risco</h2>
+  @if (patient(); as p) {
+    <p class="muted">
+      <b class="ink">{{ p.name }}</b> · {{ age(p.birthDate) }} anos ·
+      <a [routerLink]="['/patients', p.id]">ver histórico</a>
+    </p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset>
+      <legend>Pressão arterial (mmHg)</legend>
+      <div class="fields two">
+        <div class="f">
+          <label for="systolicPressure">Sistólica (50 a 300)</label>
+          <input id="systolicPressure" type="number" inputmode="numeric" formControlName="systolicPressure" placeholder="120" />
+          @if (invalid('systolicPressure')) { <small class="field-error">Informe um valor entre 50 e 300.</small> }
+          @if (errors()['systolicPressure']) { <small class="field-error">{{ errors()['systolicPressure'] }}</small> }
+        </div>
+        <div class="f">
+          <label for="diastolicPressure">Diastólica (30 a 200)</label>
+          <input id="diastolicPressure" type="number" inputmode="numeric" formControlName="diastolicPressure" placeholder="80" />
+          @if (invalid('diastolicPressure')) { <small class="field-error">Informe um valor entre 30 e 200.</small> }
+          @if (errors()['diastolicPressure']) { <small class="field-error">{{ errors()['diastolicPressure'] }}</small> }
+        </div>
+      </div>
+      @if (form.hasError('systolicNotAbove') && form.get('diastolicPressure')?.touched) {
+        <small class="field-error">A sistólica deve ser maior que a diastólica.</small>
+      }
+    </fieldset>
+
+    <fieldset>
+      <legend>Glicemia</legend>
+      <div class="fields two">
+        <div class="f">
+          <label for="glucoseMgDl">Glicemia em mg/dL (20 a 1000)</label>
+          <input id="glucoseMgDl" type="number" inputmode="numeric" formControlName="glucoseMgDl" placeholder="95" />
+          @if (invalid('glucoseMgDl')) { <small class="field-error">Informe um valor entre 20 e 1000.</small> }
+          @if (errors()['glucoseMgDl']) { <small class="field-error">{{ errors()['glucoseMgDl'] }}</small> }
+        </div>
+        <div class="f">
+          <span class="label" id="fastingLabel">O paciente está em jejum?</span>
+          <div class="checks" role="radiogroup" aria-labelledby="fastingLabel">
+            <label><input type="radio" formControlName="fasting" [value]="true" /> Sim</label>
+            <label><input type="radio" formControlName="fasting" [value]="false" /> Não</label>
+          </div>
+          @if (invalid('fasting')) { <small class="field-error">Informe se a glicemia foi em jejum.</small> }
+          @if (errors()['fasting']) { <small class="field-error">{{ errors()['fasting'] }}</small> }
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Comorbidades</legend>
+      <div class="checks">
+        @for (c of comorbidities; track c[0]) {
+          <label><input type="checkbox" [formControlName]="c[0]" /> {{ c[1] }}</label>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Observações (opcional)</legend>
+      <div class="f">
+        <textarea id="notes" formControlName="notes" rows="3" maxlength="500"
+          placeholder="Ex.: sintomas relatados, medicamentos em uso"></textarea>
+        <small class="muted">{{ form.controls.notes.value?.length ?? 0 }}/500</small>
+        @if (errors()['notes']) { <small class="field-error">{{ errors()['notes'] }}</small> }
+      </div>
+    </fieldset>
+
+    <p class="form-error" role="alert">{{ error() }}</p>
+    <div class="btns">
+      <button class="btn" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Classificando…' : 'Salvar e classificar risco' }}
+      </button>
+      <a class="btn ghost" [routerLink]="['/patients', id()]">Cancelar</a>
+    </div>
+  </form>
+</section>
+
+<section class="panel result-side" aria-live="polite">
+  @if (preview(); as r) {
+    <div class="result-head">
+      <h2>Prévia do risco</h2>
+      <app-risk-badge [level]="r.level" />
+    </div>
+    <p class="muted">Pontuação {{ r.score }}. Atualiza enquanto você preenche.</p>
+    <div class="alert" [class]="'alert-' + r.level.toLowerCase()">
+      <b>Encaminhamento sugerido</b>
+      {{ r.referral }}
+    </div>
+    <h3>Por que este nível</h3>
+    <ul class="why">
+      @for (reason of r.reasons; track reason) {
+        <li>{{ reason }}</li>
+      }
+    </ul>
+    <p class="note">Salve a triagem para registrar o resultado no histórico do paciente.</p>
+  } @else {
+    <h2>Resultado</h2>
+    <p class="muted">
+      Informe a pressão arterial, a glicemia e se o paciente está em jejum para ver o nível de
+      risco e o encaminhamento sugerido.
+    </p>
+  }
+  <p class="note">Apoio à decisão: a conduta final é sempre do médico.</p>
+</section>
+</div>

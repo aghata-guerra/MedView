@@ -1,0 +1,165 @@
+@if (error()) {
+  <p class="notice error">{{ error() }}</p>
+}
+
+@if (data(); as d) {
+  <div class="kpis">
+    <div class="kpi">
+      <span>Pacientes cadastrados</span>
+      <b>{{ d.totalPatients }}</b>
+      <small>{{ d.triagedPatients }} já triados</small>
+    </div>
+    <div class="kpi">
+      <span>Pacientes triados hoje</span>
+      <b>{{ d.triagedToday }}</b>
+      <small>triagens realizadas hoje</small>
+    </div>
+    <div class="kpi">
+      <span>PA acima da meta</span>
+      <b>{{ d.bpAboveTarget }}</b>
+      <small>de {{ d.triagedPatients }} triados (≥ 140/90)</small>
+    </div>
+    <div class="kpi">
+      <span>Glicemia alterada</span>
+      <b>{{ d.highGlucose }}</b>
+      <small>de {{ d.triagedPatients }} triados</small>
+    </div>
+  </div>
+
+  <div class="grid g2-equal">
+    <section class="panel" aria-labelledby="bpTitle">
+      <h2 id="bpTitle">Hipertensão – PA média dos triados</h2>
+      @if (systolicTrend().last !== null) {
+        <div class="chart-summary">
+          <div>
+            <b>{{ systolicTrend().last }}/{{ diastolicTrend().last }}</b>
+            <small>mmHg no último mês com triagens</small>
+          </div>
+          @if (systolicTrend().delta !== null) {
+            <div>
+              <small>Sistólica</small>
+              <span [class]="systolicTrend().delta! <= 0 ? 'better' : 'worse'">
+                {{ systolicTrend().delta! > 0 ? '▲' : '▼' }} {{ abs(systolicTrend().delta!) }} mmHg em 6 meses
+              </span>
+            </div>
+            <div>
+              <small>Diastólica</small>
+              <span [class]="diastolicTrend().delta! <= 0 ? 'better' : 'worse'">
+                {{ diastolicTrend().delta! > 0 ? '▲' : '▼' }} {{ abs(diastolicTrend().delta!) }} mmHg em 6 meses
+              </span>
+            </div>
+          }
+        </div>
+        <apx-chart
+          [series]="bpSeries()"
+          [chart]="lineChart"
+          [colors]="bpColors"
+          [xaxis]="{ categories: categories() }"
+          [annotations]="bpGoals"
+          [stroke]="{ width: 2.5 }"
+          [markers]="{ size: 4 }"
+          [grid]="gridOptions"
+          [legend]="{ position: 'bottom', horizontalAlign: 'left' }"
+        />
+      } @else {
+        <p class="muted">Ainda não há triagens nos últimos 6 meses.</p>
+      }
+    </section>
+
+    <section class="panel" aria-labelledby="glucoseTitle">
+      <h2 id="glucoseTitle">Diabetes – Glicemia média dos triados</h2>
+      @if (glucoseTrend().last !== null) {
+        <div class="chart-summary">
+          <div>
+            <b>{{ glucoseTrend().last }}</b>
+            <small>mg/dL no último mês com triagens</small>
+          </div>
+          @if (glucoseTrend().delta !== null) {
+            <div>
+              <small>Tendência</small>
+              <span [class]="glucoseTrend().delta! <= 0 ? 'better' : 'worse'">
+                {{ glucoseTrend().delta! > 0 ? '▲' : '▼' }} {{ abs(glucoseTrend().delta!) }} mg/dL em 6 meses
+              </span>
+            </div>
+          }
+        </div>
+        <apx-chart
+          [series]="glucoseSeries()"
+          [chart]="lineChart"
+          [colors]="[riskColor.Moderate]"
+          [xaxis]="{ categories: categories() }"
+          [annotations]="glucoseGoal"
+          [stroke]="{ width: 2.5 }"
+          [markers]="{ size: 4 }"
+          [grid]="gridOptions"
+          [legend]="{ show: true, showForSingleSeries: true, position: 'bottom', horizontalAlign: 'left' }"
+        />
+      } @else {
+        <p class="muted">Ainda não há triagens nos últimos 6 meses.</p>
+      }
+    </section>
+  </div>
+
+  <div class="grid g2">
+    <section class="panel" aria-labelledby="strataTitle">
+      <h2 id="strataTitle">Estratificação de risco</h2>
+      @if (d.triagedPatients > 0) {
+        <div class="bar" role="img" aria-label="Pacientes por nível de risco">
+          @for (s of segments(); track s.level) {
+            <div [style.flex]="s.n" [style.background]="colorOf(s.level)">{{ s.n }}</div>
+          }
+        </div>
+        <div class="key">
+          @for (level of levels; track level) {
+            <span><i [style.background]="colorOf(level)"></i>{{ label[level] }} ({{ d.counts[level] }})</span>
+          }
+        </div>
+        <apx-chart
+          [series]="donutSeries()"
+          [chart]="donutChart"
+          [labels]="donutLabels"
+          [colors]="donutColors"
+          [legend]="{ show: false }"
+          [plotOptions]="{ pie: { donut: { labels: { show: true, total: { show: true, label: 'Triados' } } } } }"
+        />
+        <h3>Encaminhamentos</h3>
+        <p class="muted">
+          {{ referred() }} de {{ d.triagedPatients }} pacientes triados têm risco alto ou crítico e
+          indicação de encaminhamento; {{ d.triagedPatients - referred() }} seguem na atenção primária.
+        </p>
+      } @else {
+        <p class="muted">Nenhum paciente triado ainda.</p>
+      }
+    </section>
+
+    <section class="panel" aria-labelledby="queueTitle">
+      <h2 id="queueTitle">Fila de prioridade</h2>
+      <div class="list">
+        @for (item of d.priority.slice(0, 6); track item.patient.id) {
+          <button class="row" type="button" (click)="openPatient(item.patient.id)">
+            <span class="ini small">{{ item.patient.name.charAt(0) }}</span>
+            <span class="grow">
+              <b>{{ item.patient.name }}</b>
+              <small>{{ item.risk!.reasons[0] }}</small>
+            </span>
+            <app-risk-badge [level]="item.risk!.level" />
+          </button>
+        } @empty {
+          <p class="muted">Nenhum paciente triado ainda.</p>
+        }
+      </div>
+      <p class="muted">Ordenada pelo nível de risco da última triagem de cada paciente.</p>
+      <div class="btns">
+        <a class="btn" routerLink="/assessment">Nova avaliação de risco</a>
+        <a class="btn ghost" routerLink="/patients/new">Cadastrar paciente</a>
+      </div>
+    </section>
+  </div>
+} @else if (!error()) {
+  <p class="muted">Carregando painel…</p>
+}
+
+<p class="note">
+  Classificação de risco simulada até a integração com o backend; os limites são didáticos e não
+  substituem o protocolo clínico. Apoio à decisão: a conduta final é sempre do médico.
+</p>

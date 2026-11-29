@@ -1,0 +1,38 @@
+<section class="panel narrow">
+  <h2>Nova avaliação de risco</h2>
+  <p class="muted">Escolha o paciente que será avaliado agora.</p>
+
+  <div class="tools">
+    <input
+      type="search"
+      placeholder="Buscar paciente pelo nome"
+      aria-label="Buscar paciente pelo nome"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+      autofocus
+    />
+  </div>
+
+  @if (error()) {
+    <p class="notice error">{{ error() }}</p>
+  }
+
+  <div class="list">
+    @for (p of patients(); track p.id) {
+      <button class="row" type="button" (click)="choose(p)">
+        <span class="ini small">{{ p.name.charAt(0) }}</span>
+        <span class="grow">
+          <b>{{ p.name }}</b>
+          <small>{{ age(p.birthDate) }} anos · {{ p.address.city }}/{{ p.address.state }}</small>
+        </span>
+        <span class="btn small">Avaliar</span>
+      </button>
+    } @empty {
+      <p class="muted">{{ loading() ? 'Carregando…' : 'Nenhum paciente encontrado.' }}</p>
+    }
+  </div>
+
+  <div class="btns">
+    <a class="btn ghost" routerLink="/patients/new">Paciente novo? Cadastrar</a>
+  </div>
+</section>
