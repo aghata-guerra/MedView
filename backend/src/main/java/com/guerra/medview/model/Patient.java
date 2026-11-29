@@ -10,6 +10,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
+import java.time.LocalDate;
+
 @Entity
 @Table(name = "patients")
 public class Patient {
@@ -20,6 +22,10 @@ public class Patient {
 
     @Column(nullable = false)
     private String name;
+
+    /** Age is an aggravating risk factor, so the birth date is stored (age is computed from it). */
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "address_id")
@@ -39,6 +45,14 @@ public class Patient {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public LocalDate getBirthDate() {
+        return birthDate;
+    }
+
+    public void setBirthDate(LocalDate birthDate) {
+        this.birthDate = birthDate;
     }
 
     public Address getAddress() {

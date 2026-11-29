@@ -26,7 +26,7 @@ com.guerra.medview
 ├── controller     C - receives the HTTP request, validates the body, calls the service, returns the status code
 ├── service        business rules, transactions
 ├── repository     data access (Spring Data JPA)
-├── model          M - JPA entities: Patient, Address, Doctor
+├── model          M - JPA entities: Patient, Address, Doctor, Triage
 ├── security       JWT issuing (JwtService)
 ├── dto            V - the JSON the client sends and receives (records)
 ├── exception      domain exceptions and the global handler that turns them into HTTP responses
@@ -47,24 +47,64 @@ In Swagger UI, call `POST /api/v1/auth/login`, copy the token and press **Author
 The signing secret comes from the `JWT_SECRET` environment variable (at least 32 characters).
 `application.yml` has a development default; set your own outside development.
 
+## CORS
+
+The browser only lets the Angular app call the API if the API allows its origin.
+Allowed origins come from `medview.cors.allowed-origins` (env `CORS_ORIGINS`, comma separated);
+the default is `http://localhost:4200`. When the front end is deployed, add its URL, e.g.
+`CORS_ORIGINS=http://localhost:4200,https://medview.vercel.app`.
+
 ## Endpoints
 
-| Method | Path                    | Success | Errors   |
-|--------|-------------------------|---------|----------|
-| POST   | `/api/v1/auth/register` | 201 (public) | 400, 409 |
-| POST   | `/api/v1/auth/login`    | 200 + token (public) | 400, 401 |
-| POST   | `/api/v1/patients`      | 201 + `Location` header and body | 400 |
-| GET    | `/api/v1/patients/{id}` | 200     | 404      |
-| PUT    | `/api/v1/patients/{id}` | 204     | 400, 404 |
-| DELETE | `/api/v1/patients/{id}` | 204     | 404      |
+| Method | Path                                | Success | Errors   |
+|--------|-------------------------------------|---------|----------|
+| POST   | `/api/v1/auth/register`             | 201 (public) | 400, 409 |
+| POST   | `/api/v1/auth/login`                | 200 + token (public) | 400, 401 |
+| POST   | `/api/v1/patients`                  | 201 + `Location` header and body | 400 |
+| GET    | `/api/v1/patients?name=`            | 200 + list (all patients when `name` is omitted) | |
+| GET    | `/api/v1/patients/{id}`             | 200     | 404      |
+| PUT    | `/api/v1/patients/{id}`             | 204     | 400, 404 |
+| DELETE | `/api/v1/patients/{id}`             | 204     | 404, 409 (patient has triages) |
+| POST   | `/api/v1/patients/{patientId}/triages` | 201 + `Location` header and body | 400, 404, 422 |
+| GET    | `/api/v1/patients/{patientId}/triages` | 200 + history, most recent first | 404 |
+| GET    | `/api/v1/triages/{id}`              | 200     | 404      |
 
-The patient endpoints also answer **401** when the token is missing or invalid.
+The patient and triage endpoints also answer **401** when the token is missing or invalid.
 
-Example body:
+Patient body (`birthDate` is required because age is a risk factor):
 
 ```json
 {
   "name": "Maria Silva",
+  "birthDate": "1980-05-20",
   "address": { "street": "Rua da Aurora, 100", "city": "Recife", "state": "PE" }
 }
 ```
+
+Triage body (the doctor comes from the token, the age is computed from the birth date;
+omitted comorbidity flags count as `false`):
+
+```json
+{
+  "systolicPressure": 150,
+  "diastolicPressure": 95,
+  "glucoseMgDl": 180,
+  "fasting": true,
+  "diabetes": true,
+  "hypertension": true,
+  "cardiovascularDisease": false,
+  "kidneyDisease": false,
+  "obesity": false,
+  "notes": "first visit"
+}
+```
+
+Error rules: **400** invalid fields (body has an `errors` map), **404** patient/triage not found,
+**409** duplicate doctor or deleting a patient that has triages, **422** business rule broken
+(systolic must be greater than diastolic).
+
+## Database
+
+The `triages` table has foreign keys `patient_id -> patients` and `doctor_id -> doctors`.
+`patients` got a new `birth_date` column; if the app fails to start because of an old local database,
+delete the `backend/data` folder (it is recreated empty on the next run).
