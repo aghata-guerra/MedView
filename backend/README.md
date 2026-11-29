@@ -103,6 +103,18 @@ Error rules: **400** invalid fields (body has an `errors` map), **404** patient/
 **409** duplicate doctor or deleting a patient that has triages, **422** business rule broken
 (systolic must be greater than diastolic).
 
+## Demo data
+
+For presentations, start the API with the `demo` profile. On an empty database it creates a doctor
+(`demo@medview.com` / `demo12345`) and 10 patients from Gravata-PE with one triage each
+(2 critical, 3 high, 2 moderate, 3 low), so the dashboard is not empty:
+
+```
+./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+```
+
+It does nothing if the demo doctor already exists. Without the profile nothing is created.
+
 ## Database
 
 The `triages` table has foreign keys `patient_id -> patients` and `doctor_id -> doctors`.
