@@ -1,20 +1,27 @@
 package com.guerra.medview.service;
 
 import com.guerra.medview.dto.PatientRequest;
+import com.guerra.medview.exception.PatientHasTriagesException;
 import com.guerra.medview.exception.PatientNotFoundException;
 import com.guerra.medview.model.Address;
 import com.guerra.medview.model.Patient;
 import com.guerra.medview.repository.PatientRepository;
+import com.guerra.medview.repository.TriageRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class PatientService {
 
     private final PatientRepository patientRepository;
+    private final TriageRepository triageRepository;
 
-    public PatientService(PatientRepository patientRepository) {
+    public PatientService(PatientRepository patientRepository, TriageRepository triageRepository) {
         this.patientRepository = patientRepository;
+        this.triageRepository = triageRepository;
     }
 
     @Transactional
@@ -29,6 +36,15 @@ public class PatientService {
         return getOrThrow(id);
     }
 
+    /** Lists patients ordered by name; when {@code name} is given, filters by a case-insensitive partial match. */
+    @Transactional(readOnly = true)
+    public List<Patient> search(String name) {
+        if (name == null || name.isBlank()) {
+            return patientRepository.findAll(Sort.by("name").ascending());
+        }
+        return patientRepository.findByNameContainingIgnoreCaseOrderByNameAsc(name.trim());
+    }
+
     @Transactional
     public void update(Long id, PatientRequest request) {
         Patient patient = getOrThrow(id);
@@ -39,6 +55,10 @@ public class PatientService {
     @Transactional
     public void delete(Long id) {
         Patient patient = getOrThrow(id);
+        // The clinical history must not be lost: a patient with triages cannot be deleted.
+        if (triageRepository.existsByPatientId(id)) {
+            throw new PatientHasTriagesException(id);
+        }
         patientRepository.delete(patient);
     }
 
@@ -52,6 +72,7 @@ public class PatientService {
      */
     private void copyFields(Patient patient, PatientRequest request) {
         patient.setName(request.name());
+        patient.setBirthDate(request.birthDate());
 
         Address address = patient.getAddress() != null ? patient.getAddress() : new Address();
         address.setStreet(request.address().street());

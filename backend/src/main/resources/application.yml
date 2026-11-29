@@ -26,3 +26,6 @@ medview:
       # Override with the JWT_SECRET environment variable outside development (at least 32 characters).
       secret: ${JWT_SECRET:medview-dev-secret-change-me-in-production-0123456789}
       expiration-minutes: 60
+  cors:
+    # Origins allowed to call the API from a browser (comma separated). Override with CORS_ORIGINS in production.
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200}

@@ -26,10 +26,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PatientApiTest {
 
     private static final String PATIENT_JSON =
-            "{\"name\":\"Maria Silva\",\"address\":{\"street\":\"Rua A\",\"city\":\"Recife\",\"state\":\"PE\"}}";
+            "{\"name\":\"Maria Silva\",\"birthDate\":\"1980-05-20\",\"address\":{\"street\":\"Rua A\",\"city\":\"Recife\",\"state\":\"PE\"}}";
 
     private static final String UPDATED_JSON =
-            "{\"name\":\"Maria Souza\",\"address\":{\"street\":\"Rua B\",\"city\":\"Olinda\",\"state\":\"PE\"}}";
+            "{\"name\":\"Maria Souza\",\"birthDate\":\"1981-06-21\",\"address\":{\"street\":\"Rua B\",\"city\":\"Olinda\",\"state\":\"PE\"}}";
 
     @Autowired
     private MockMvc mockMvc;
@@ -47,7 +47,44 @@ class PatientApiTest {
                 .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.name").value("Maria Silva"))
+                .andExpect(jsonPath("$.birthDate").value("1980-05-20"))
                 .andExpect(jsonPath("$.address.city").value("Recife"));
+    }
+
+    @Test
+    void registerWithoutBirthDateReturns400() throws Exception {
+        String json = "{\"name\":\"Sem Data\",\"address\":{\"street\":\"Rua A\",\"city\":\"Recife\",\"state\":\"PE\"}}";
+        mockMvc.perform(post("/api/v1/patients").with(jwt()).contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.birthDate").exists());
+    }
+
+    @Test
+    void registerWithFutureBirthDateReturns400() throws Exception {
+        String json = "{\"name\":\"Futuro\",\"birthDate\":\"2999-01-01\",\"address\":{\"street\":\"Rua A\",\"city\":\"Recife\",\"state\":\"PE\"}}";
+        mockMvc.perform(post("/api/v1/patients").with(jwt()).contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.birthDate").exists());
+    }
+
+    @Test
+    void searchByNameIsCaseInsensitiveAndPartial() throws Exception {
+        String json = "{\"name\":\"Zelda Busca\",\"birthDate\":\"1990-01-01\",\"address\":{\"street\":\"Rua A\",\"city\":\"Recife\",\"state\":\"PE\"}}";
+        mockMvc.perform(post("/api/v1/patients").with(jwt()).contentType(MediaType.APPLICATION_JSON).content(json))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/v1/patients").param("name", "zELd").with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].name").value("Zelda Busca"));
+
+        mockMvc.perform(get("/api/v1/patients").param("name", "nobody-with-this-name").with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        mockMvc.perform(get("/api/v1/patients").with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
     }
 
     @Test
@@ -91,6 +128,7 @@ class PatientApiTest {
         mockMvc.perform(get("/api/v1/patients/" + id).with(jwt()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Maria Souza"))
+                .andExpect(jsonPath("$.birthDate").value("1981-06-21"))
                 .andExpect(jsonPath("$.address.city").value("Olinda"));
 
         mockMvc.perform(delete("/api/v1/patients/" + id).with(jwt()))

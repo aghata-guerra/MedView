@@ -2,9 +2,12 @@ package com.guerra.medview.dto;
 
 import com.guerra.medview.model.Patient;
 
-public record PatientResponse(Long id, String name, AddressResponse address) {
+import java.time.LocalDate;
+
+public record PatientResponse(Long id, String name, LocalDate birthDate, AddressResponse address) {
 
     public static PatientResponse from(Patient patient) {
-        return new PatientResponse(patient.getId(), patient.getName(), AddressResponse.from(patient.getAddress()));
+        return new PatientResponse(patient.getId(), patient.getName(), patient.getBirthDate(),
+                AddressResponse.from(patient.getAddress()));
     }
 }
