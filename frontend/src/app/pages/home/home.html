@@ -1,0 +1,102 @@
+@if (error()) {
+  <p class="notice error">{{ error() }}</p>
+}
+
+@if (summary(); as s) {
+  <div class="page-head">
+    <div>
+      <h2 class="title">{{ t('home.title') }}</h2>
+      <p class="muted">{{ t('home.triagesOf', { date: i18n.date(s.date) }) }}</p>
+    </div>
+    <div class="btns">
+      <a class="btn ghost" routerLink="/patients/new">{{ t('home.newPatient') }}</a>
+      <a class="btn" routerLink="/assessment">{{ t('home.newAssessment') }}</a>
+    </div>
+  </div>
+
+  <div class="kpis five">
+    <div class="kpi">
+      <span>{{ t('home.triagedToday') }}</span>
+      <b>{{ s.triagedToday }}</b>
+      <small>{{ t('home.triagesDone') }}</small>
+    </div>
+    @for (level of levels; track level) {
+      <div class="kpi">
+        <span><i class="dot" [style.background]="colorOf(level)"></i>{{ i18n.riskLabel(level) }}</span>
+        <b [style.color]="colorOf(level)">{{ count(level) }}</b>
+        <small>{{ t('home.percentToday', { p: percent(level) }) }}</small>
+      </div>
+    }
+  </div>
+
+  <div class="grid g2-equal">
+    <section class="panel" aria-labelledby="strataTitle">
+      <h2 id="strataTitle">{{ t('home.strataTitle') }}</h2>
+      @if (s.triagedToday > 0) {
+        <div class="bar" role="img" [attr.aria-label]="t('home.strataAria')">
+          @for (seg of segments(); track seg.level) {
+            <div [style.flex]="seg.n" [style.background]="colorOf(seg.level)">{{ seg.n }}</div>
+          }
+        </div>
+        <div class="key">
+          @for (level of levels; track level) {
+            <span><i [style.background]="colorOf(level)"></i>{{ i18n.riskLabel(level) }} ({{ count(level) }})</span>
+          }
+        </div>
+        <apx-chart
+          [series]="donutSeries()"
+          [chart]="donutChart"
+          [labels]="labels()"
+          [colors]="colors"
+          [legend]="{ show: false }"
+          [plotOptions]="donutOptions()"
+        />
+      } @else {
+        <p class="muted">{{ t('home.noneToday') }}</p>
+      }
+    </section>
+
+    <section class="panel" aria-labelledby="barTitle">
+      <h2 id="barTitle">{{ t('home.barTitle') }}</h2>
+      @if (s.triagedToday > 0) {
+        <apx-chart
+          [series]="barSeries()"
+          [chart]="barChart"
+          [colors]="colors"
+          [xaxis]="barXaxis()"
+          [plotOptions]="{ bar: { horizontal: true, distributed: true, borderRadius: 6, barHeight: '60%' } }"
+          [legend]="{ show: false }"
+          [grid]="gridOptions"
+        />
+      } @else {
+        <p class="muted">{{ t('home.noneToday') }}</p>
+      }
+    </section>
+  </div>
+} @else if (!error()) {
+  <p class="muted">{{ t('home.loading') }}</p>
+}
+
+<section class="panel" aria-labelledby="queueTitle">
+  <h2 id="queueTitle">{{ t('home.queueTitle') }}</h2>
+  @if (queueError()) {
+    <p class="notice error">{{ queueError() }}</p>
+  }
+  <div class="list">
+    @for (item of queue() ?? []; track item.patient.id) {
+      <button class="row" type="button" (click)="openPatient(item.patient.id)">
+        <span class="ini small">{{ item.patient.name.charAt(0) }}</span>
+        <span class="grow">
+          <b>{{ item.patient.name }}</b>
+          <small>{{ item.latest?.riskReasons?.[0] ?? '' }}</small>
+        </span>
+        <app-risk-badge [level]="item.latest?.riskLevel" />
+      </button>
+    } @empty {
+      <p class="muted">{{ queue() === null ? t('common.loading') : t('home.queueEmpty') }}</p>
+    }
+  </div>
+  <p class="muted">{{ t('home.queueNote') }}</p>
+</section>
+
+<p class="note">{{ t('common.serverNote') }}</p>

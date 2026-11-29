@@ -1,0 +1,38 @@
+<section class="panel narrow">
+  <h2>{{ t('assess.title') }}</h2>
+  <p class="muted">{{ t('assess.subtitle') }}</p>
+
+  <div class="tools">
+    <input
+      type="search"
+      [placeholder]="t('list.search')"
+      [attr.aria-label]="t('list.search')"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+      autofocus
+    />
+  </div>
+
+  @if (error()) {
+    <p class="notice error">{{ error() }}</p>
+  }
+
+  <div class="list">
+    @for (p of patients(); track p.id) {
+      <button class="row" type="button" (click)="choose(p)">
+        <span class="ini small">{{ p.name.charAt(0) }}</span>
+        <span class="grow">
+          <b>{{ p.name }}</b>
+          <small>{{ t('common.years', { n: age(p.birthDate) }) }} · {{ p.address.city }}/{{ p.address.state }}</small>
+        </span>
+        <span class="btn small">{{ t('list.assess') }}</span>
+      </button>
+    } @empty {
+      <p class="muted">{{ loading() ? t('common.loading') : t('assess.noneFound') }}</p>
+    }
+  </div>
+
+  <div class="btns">
+    <a class="btn ghost" routerLink="/patients/new">{{ t('assess.newPatient') }}</a>
+  </div>
+</section>

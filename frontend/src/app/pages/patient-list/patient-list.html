@@ -1,0 +1,79 @@
+<section class="panel">
+  <div class="page-head">
+    <h2>{{ t('list.title') }} <span class="muted">{{ t('list.count', { n: rows().length }) }}</span></h2>
+    <a class="btn" routerLink="/patients/new">{{ t('list.newPatient') }}</a>
+  </div>
+
+  <div class="tools">
+    <input
+      type="search"
+      [placeholder]="t('list.search')"
+      [attr.aria-label]="t('list.search')"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+    />
+    <select [attr.aria-label]="t('list.filterAria')" (change)="setLevel($any($event.target).value)">
+      <option value="all" [selected]="levelFilter() === 'all'">{{ t('list.allLevels') }}</option>
+      @for (level of levels; track level) {
+        <option [value]="level" [selected]="levelFilter() === level">{{ i18n.riskLabel(level) }}</option>
+      }
+    </select>
+  </div>
+
+  @if (error()) {
+    <p class="notice error">{{ error() }}</p>
+  }
+
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ t('list.thPatient') }}</th>
+          <th>{{ t('list.thConditions') }}</th>
+          <th>{{ t('label.bp') }}</th>
+          <th>{{ t('label.glucose') }}</th>
+          <th>{{ t('list.thRisk') }}</th>
+          <th>{{ t('list.thReferral') }}</th>
+          <th>{{ t('list.thLastTriage') }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.patient.id) {
+          <tr tabindex="0" (click)="open(r)" (keydown.enter)="open(r)">
+            <td>
+              <b>{{ r.patient.name }}</b><br />
+              <small class="muted">{{ t('common.years', { n: age(r.patient.birthDate) }) }}</small>
+            </td>
+            <td>{{ conditions(r.latest) }}</td>
+            @if (r.latest) {
+              <td>{{ r.latest.systolicPressure }}/{{ r.latest.diastolicPressure }}</td>
+              <td>{{ r.latest.glucoseMgDl }} mg/dL</td>
+              <td><app-risk-badge [level]="r.latest.riskLevel" /></td>
+              <td class="referral-cell">{{ i18n.referralLabel(r.latest.referral) }}</td>
+              <td>{{ i18n.dateTime(r.latest.triagedAt) }}</td>
+            } @else {
+              <td>–</td>
+              <td>–</td>
+              <td><span class="muted">{{ t('list.noTriage') }}</span></td>
+              <td>–</td>
+              <td>–</td>
+            }
+            <td class="right">
+              <a class="btn small" [routerLink]="['/assessment', r.patient.id]" (click)="$event.stopPropagation()">
+                {{ t('list.assess') }}
+              </a>
+            </td>
+          </tr>
+        } @empty {
+          <tr class="empty">
+            <td colspan="8">
+              {{ loading() ? t('common.loading') : all().length ? t('list.noMatch') : t('list.empty') }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">{{ t('list.hint') }}</p>
+</section>
