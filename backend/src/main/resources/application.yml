@@ -29,3 +29,7 @@ medview:
   cors:
     # Origins allowed to call the API from a browser (comma separated). Override with CORS_ORIGINS in production.
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
+  external:
+    viacep:
+      # External API used to fill the patient address from the CEP.
+      base-url: ${VIACEP_URL:https://viacep.com.br}
