@@ -73,6 +73,8 @@ export class I18nService {
     if (!(error instanceof HttpErrorResponse)) return this.t(fallback);
     if (error.status === 0) return this.t('error.offline');
     const problem = error.error as ProblemDetail | null;
+    // 400 with a field map: the details are shown next to each input.
+    if (error.status === 400 && problem?.errors) return this.t('error.validation');
     return problem?.detail || problem?.title || this.t(fallback);
   };
 }
