@@ -47,20 +47,20 @@ public class DemoDataLoader implements CommandLineRunner {
             return;
         }
         Doctor doctor = authService.register(
-                new RegisterDoctorRequest("Dra. Ana Demo", DEMO_EMAIL, "529.982.247-25", DEMO_PASSWORD));
+                new RegisterDoctorRequest("Dr. Severino", DEMO_EMAIL, "529.982.247-25", DEMO_PASSWORD));
 
         // name, birth date, systolic, diastolic, glucose, fasting, diabetes, hypertension, cardiovascular, kidney, obesity
         // Expected level in the comment (see RiskClassifier).
-        triage(doctor, "Maria das Dores", LocalDate.of(1950, 3, 12), 170, 105, 230, true, true, true, true, false, false);   // CRITICAL
-        triage(doctor, "José Carlos", LocalDate.of(1962, 7, 1), 190, 125, 110, true, false, true, false, false, false);      // CRITICAL
-        triage(doctor, "Antônio Silva", LocalDate.of(1971, 9, 15), 152, 96, 140, true, false, true, false, false, true);     // HIGH
-        triage(doctor, "Luciana Ferreira", LocalDate.of(1980, 5, 20), 150, 95, 180, true, true, false, false, false, false); // HIGH
-        triage(doctor, "Rita de Cássia", LocalDate.of(1958, 4, 4), 145, 92, 150, false, false, true, false, false, false);   // HIGH
-        triage(doctor, "Marcos Oliveira", LocalDate.of(1985, 2, 10), 135, 85, 108, true, false, false, false, false, true);   // MODERATE
-        triage(doctor, "Fernanda Lima", LocalDate.of(1978, 11, 30), 128, 82, 118, true, false, false, false, false, false);  // MODERATE
-        triage(doctor, "Paulo Henrique", LocalDate.of(1995, 8, 8), 118, 76, 90, true, false, false, false, false, false);     // LOW
-        triage(doctor, "Camila Souza", LocalDate.of(2000, 1, 25), 112, 72, 85, true, false, false, false, false, false);      // LOW
-        triage(doctor, "Bruno Alves", LocalDate.of(1990, 10, 10), 124, 79, 95, false, false, false, false, false, false);     // LOW
+        triage(doctor, "Theo Colombiano De Brito", LocalDate.of(1950, 2, 16), 170, 105, 230, true, true, true, true, false, false);   // CRITICAL
+        triage(doctor, "Jamilly Lirou Guel", LocalDate.of(1962, 7, 1), 190, 125, 110, true, false, true, false, false, false);      // CRITICAL
+        triage(doctor, "Aniele Rodrigues da Silva", LocalDate.of(1971, 9, 15), 152, 96, 140, true, false, true, false, false, true);     // HIGH
+        triage(doctor, "Aghata Junia Guerra", LocalDate.of(1980, 12, 24), 150, 95, 180, true, true, false, false, false, false); // HIGH
+        triage(doctor, "Chrystian Gray", LocalDate.of(1958, 4, 4), 145, 92, 150, false, false, true, false, false, false);   // HIGH
+        triage(doctor, "Clau Claudia Claudiane Claudete", LocalDate.of(1985, 2, 10), 135, 85, 108, true, false, false, false, false, true);   // MODERATE
+        triage(doctor, "Raul Doismil e Um", LocalDate.of(1978, 11, 30), 128, 82, 118, true, false, false, false, false, false);  // MODERATE
+        triage(doctor, "Eli Kazer", LocalDate.of(1995, 8, 8), 118, 76, 90, true, false, false, false, false, false);     // LOW
+        triage(doctor, "Jhorsh Junior", LocalDate.of(2000, 1, 25), 112, 72, 85, true, false, false, false, false, false);      // LOW
+        triage(doctor, "João das Neves", LocalDate.of(1990, 10, 10), 124, 79, 95, false, false, false, false, false, false);     // LOW
     }
 
     private void triage(Doctor doctor, String name, LocalDate birthDate, int systolic, int diastolic, int glucose,
