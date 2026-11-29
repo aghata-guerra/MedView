@@ -80,7 +80,11 @@ class TriageApiTest {
                 .andExpect(jsonPath("$.triagedAt").exists())
                 .andExpect(jsonPath("$.systolicPressure").value(150))
                 .andExpect(jsonPath("$.diabetes").value(true))
-                .andExpect(jsonPath("$.obesity").value(false));
+                .andExpect(jsonPath("$.obesity").value(false))
+                .andExpect(jsonPath("$.riskLevel").isString())
+                .andExpect(jsonPath("$.riskScore").isNumber())
+                .andExpect(jsonPath("$.riskReasons").isArray())
+                .andExpect(jsonPath("$.referral").isString());
     }
 
     @Test
