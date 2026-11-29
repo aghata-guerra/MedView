@@ -11,6 +11,9 @@ import com.guerra.medview.model.Triage;
 import com.guerra.medview.repository.DoctorRepository;
 import com.guerra.medview.repository.PatientRepository;
 import com.guerra.medview.repository.TriageRepository;
+import com.guerra.medview.service.risk.RiskAssessment;
+import com.guerra.medview.service.risk.RiskClassifier;
+import com.guerra.medview.service.risk.RiskInput;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,15 +28,18 @@ public class TriageService {
     private final TriageRepository triageRepository;
     private final PatientRepository patientRepository;
     private final DoctorRepository doctorRepository;
+    private final RiskClassifier riskClassifier;
     private final Clock clock;
 
     public TriageService(TriageRepository triageRepository,
                          PatientRepository patientRepository,
                          DoctorRepository doctorRepository,
+                         RiskClassifier riskClassifier,
                          Clock clock) {
         this.triageRepository = triageRepository;
         this.patientRepository = patientRepository;
         this.doctorRepository = doctorRepository;
+        this.riskClassifier = riskClassifier;
         this.clock = clock;
     }
 
@@ -68,6 +74,22 @@ public class TriageService {
         triage.setKidneyDisease(request.kidneyDisease());
         triage.setObesity(request.obesity());
         triage.setNotes(request.notes());
+
+        RiskAssessment risk = riskClassifier.classify(new RiskInput(
+                triage.getAgeAtTriage(),
+                triage.getSystolicPressure(),
+                triage.getDiastolicPressure(),
+                triage.getGlucoseMgDl(),
+                triage.isFasting(),
+                triage.isDiabetes(),
+                triage.isHypertension(),
+                triage.isCardiovascularDisease(),
+                triage.isKidneyDisease(),
+                triage.isObesity()));
+        triage.setRiskLevel(risk.level());
+        triage.setRiskScore(risk.score());
+        triage.setRiskReasons(new java.util.ArrayList<>(risk.reasons()));
+        triage.setReferral(risk.referral());
         return triageRepository.save(triage);
     }
 

@@ -1,7 +1,11 @@
 package com.guerra.medview.model;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -11,6 +15,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * One triage (screening) of a patient, performed by a doctor.
@@ -70,6 +76,24 @@ public class Triage {
     @Column(length = 500)
     private String notes;
 
+    // ---- Result of the risk engine (computed when the triage is registered)
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "risk_level", length = 20)
+    private RiskLevel riskLevel;
+
+    @Column(name = "risk_score")
+    private Integer riskScore;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 40)
+    private Referral referral;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "triage_risk_reasons", joinColumns = @JoinColumn(name = "triage_id"))
+    @Column(name = "reason", length = 200)
+    private List<String> riskReasons = new ArrayList<>();
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -114,4 +138,16 @@ public class Triage {
 
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
+
+    public RiskLevel getRiskLevel() { return riskLevel; }
+    public void setRiskLevel(RiskLevel riskLevel) { this.riskLevel = riskLevel; }
+
+    public Integer getRiskScore() { return riskScore; }
+    public void setRiskScore(Integer riskScore) { this.riskScore = riskScore; }
+
+    public Referral getReferral() { return referral; }
+    public void setReferral(Referral referral) { this.referral = referral; }
+
+    public List<String> getRiskReasons() { return riskReasons; }
+    public void setRiskReasons(List<String> riskReasons) { this.riskReasons = riskReasons; }
 }

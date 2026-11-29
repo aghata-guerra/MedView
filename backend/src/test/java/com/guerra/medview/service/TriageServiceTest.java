@@ -11,6 +11,8 @@ import com.guerra.medview.model.Triage;
 import com.guerra.medview.repository.DoctorRepository;
 import com.guerra.medview.repository.PatientRepository;
 import com.guerra.medview.repository.TriageRepository;
+import com.guerra.medview.model.RiskLevel;
+import com.guerra.medview.service.risk.RiskClassifier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -52,7 +54,7 @@ class TriageServiceTest {
     void setUp() {
         // Fixed "today": 27/11/2026 10:00 in Recife.
         Clock fixed = Clock.fixed(Instant.parse("2026-11-27T13:00:00Z"), ZONE);
-        triageService = new TriageService(triageRepository, patientRepository, doctorRepository, fixed);
+        triageService = new TriageService(triageRepository, patientRepository, doctorRepository, new RiskClassifier(), fixed);
     }
 
     private static TriageRequest request(int systolic, int diastolic) {
@@ -95,6 +97,10 @@ class TriageServiceTest {
         assertTrue(saved.isDiabetes());
         assertTrue(saved.isObesity());
         assertEquals("obs", saved.getNotes());
+        // 150/95 (2) + fasting 180 (2) + age 46 (1) + diabetes (1) + obesity (1) = 7
+        assertEquals(7, saved.getRiskScore());
+        assertEquals(RiskLevel.HIGH, saved.getRiskLevel());
+        assertTrue(saved.getRiskReasons().size() >= 4);
     }
 
     @Test
