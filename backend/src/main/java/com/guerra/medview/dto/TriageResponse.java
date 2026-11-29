@@ -1,8 +1,11 @@
 package com.guerra.medview.dto;
 
+import com.guerra.medview.model.Referral;
+import com.guerra.medview.model.RiskLevel;
 import com.guerra.medview.model.Triage;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public record TriageResponse(
         Long id,
@@ -21,7 +24,11 @@ public record TriageResponse(
         boolean cardiovascularDisease,
         boolean kidneyDisease,
         boolean obesity,
-        String notes
+        String notes,
+        RiskLevel riskLevel,
+        Integer riskScore,
+        List<String> riskReasons,
+        Referral referral
 ) {
 
     public static TriageResponse from(Triage t) {
@@ -42,6 +49,10 @@ public record TriageResponse(
                 t.isCardiovascularDisease(),
                 t.isKidneyDisease(),
                 t.isObesity(),
-                t.getNotes());
+                t.getNotes(),
+                t.getRiskLevel(),
+                t.getRiskScore(),
+                List.copyOf(t.getRiskReasons()),
+                t.getReferral());
     }
 }
