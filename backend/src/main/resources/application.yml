@@ -1,11 +1,31 @@
-aghata:
-  client:
-    address:
-      url: http://localhost:8082/addresses
-
 spring:
-  data:
-    mongodb:
-      url: mongodb://localhost:27017/hexagonal
+  application:
+    name: medview
+  datasource:
+    url: jdbc:h2:file:./data/medview-db
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
 
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
 
+medview:
+  security:
+    jwt:
+      # Override with the JWT_SECRET environment variable outside development (at least 32 characters).
+      secret: ${JWT_SECRET:medview-dev-secret-change-me-in-production-0123456789}
+      expiration-minutes: 60
+  cors:
+    # Origins allowed to call the API from a browser (comma separated). Override with CORS_ORIGINS in production.
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
