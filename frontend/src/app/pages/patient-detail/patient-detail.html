@@ -9,22 +9,22 @@
       <div>
         <h2 class="title">{{ p.name }}</h2>
         <p class="muted">
-          {{ age(p.birthDate) }} anos · nascido(a) em {{ formatDate(p.birthDate) }} ·
+          {{ t('common.years', { n: age(p.birthDate) }) }} · {{ t('detail.bornOn', { date: i18n.date(p.birthDate) }) }} ·
           {{ p.address.street }}, {{ p.address.city }}/{{ p.address.state }}
         </p>
       </div>
     </div>
     <div class="btns">
-      <a class="btn" [routerLink]="['/assessment', p.id]">Nova avaliação</a>
-      <a class="btn ghost" [routerLink]="['/patients', p.id, 'edit']">Editar</a>
-      <button class="btn ghost danger" type="button" (click)="delete()">Excluir</button>
+      <a class="btn" [routerLink]="['/assessment', p.id]">{{ t('detail.newAssessment') }}</a>
+      <a class="btn ghost" [routerLink]="['/patients', p.id, 'edit']">{{ t('detail.edit') }}</a>
+      <button class="btn ghost danger" type="button" (click)="delete()">{{ t('detail.delete') }}</button>
     </div>
   </section>
 }
 
 @if (history().length >= 2) {
   <section class="panel" aria-labelledby="evolutionTitle">
-    <h2 id="evolutionTitle">Evolução</h2>
+    <h2 id="evolutionTitle">{{ t('detail.evolution') }}</h2>
     <apx-chart
       [series]="chartSeries()"
       [chart]="chart"
@@ -39,28 +39,31 @@
 }
 
 <section class="panel" aria-labelledby="historyTitle">
-  <h2 id="historyTitle">Histórico de triagens <span class="muted">({{ history().length }})</span></h2>
+  <h2 id="historyTitle">{{ t('detail.history') }} <span class="muted">({{ history().length }})</span></h2>
 
   <div class="list">
-    @for (item of history(); track item.triage.id) {
-      <a class="row" [routerLink]="['/triages', item.triage.id]">
+    @for (t of history(); track t.id) {
+      <a class="row" [routerLink]="['/triages', t.id]">
         <span class="grow">
-          <b>{{ formatDateTime(item.triage.triagedAt) }}</b>
+          <b>{{ i18n.dateTime(t.triagedAt) }}</b>
           <small>
-            PA {{ item.triage.systolicPressure }}/{{ item.triage.diastolicPressure }} mmHg ·
-            Glicemia {{ item.triage.glucoseMgDl }} mg/dL ({{ item.triage.fasting ? 'jejum' : 'casual' }}) ·
-            por {{ item.triage.doctorName }}
+            {{ i18n.t('label.bp') }} {{ t.systolicPressure }}/{{ t.diastolicPressure }} mmHg ·
+            {{ i18n.t('label.glucose') }} {{ t.glucoseMgDl }} mg/dL ({{ t.fasting ? i18n.t('glucose.fasting') : i18n.t('glucose.random') }}) ·
+            {{ i18n.t('detail.by', { name: t.doctorName }) }}
           </small>
-          @if (comorbidities(item.triage).length) {
+          @if (t.referral) {
+            <small>{{ i18n.referralLabel(t.referral) }}</small>
+          }
+          @if (comorbidities(t).length) {
             <span class="chips">
-              @for (c of comorbidities(item.triage); track c) { <span class="pill">{{ c }}</span> }
+              @for (c of comorbidities(t); track c) { <span class="pill">{{ c }}</span> }
             </span>
           }
         </span>
-        <app-risk-badge [level]="item.risk.level" />
+        <app-risk-badge [level]="t.riskLevel" />
       </a>
     } @empty {
-      <p class="muted">{{ loading() ? 'Carregando…' : 'Nenhuma triagem registrada para este paciente.' }}</p>
+      <p class="muted">{{ loading() ? i18n.t('common.loading') : i18n.t('detail.historyEmpty') }}</p>
     }
   </div>
 </section>

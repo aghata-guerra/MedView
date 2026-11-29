@@ -2,7 +2,8 @@ import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { PatientService } from '../../core/patient.service';
-import { errorMessage, fieldErrors } from '../../core/api-error';
+import { fieldErrors } from '../../core/api-error';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { todayIso } from '../../shared/format';
 
 /** Used for both routes: /patients/new (create) and /patients/:id/edit (update). */
@@ -14,6 +15,8 @@ import { todayIso } from '../../shared/format';
 export class PatientForm implements OnInit {
   private readonly patientService = inject(PatientService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
+  readonly t = this.i18n.t;
 
   /** Route param; undefined on /patients/new. */
   readonly id = input<string>();
@@ -40,7 +43,7 @@ export class PatientForm implements OnInit {
     if (this.isEdit) {
       this.patientService.getById(Number(this.id())).subscribe({
         next: (patient) => this.form.patchValue(patient),
-        error: (err) => this.error.set(errorMessage(err, 'Paciente não encontrado.')),
+        error: (err) => this.error.set(this.i18n.apiError(err, 'error.patientNotFound')),
       });
     }
   }
@@ -69,7 +72,7 @@ export class PatientForm implements OnInit {
     const onError = (err: unknown) => {
       this.saving.set(false);
       this.errors.set(fieldErrors(err));
-      this.error.set(errorMessage(err, 'Não foi possível salvar o paciente.'));
+      this.error.set(this.i18n.apiError(err, 'error.savePatient'));
     };
 
     if (this.isEdit) {

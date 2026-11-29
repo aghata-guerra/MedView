@@ -1,17 +1,22 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import {
-  ApexAnnotations,
-  ApexAxisChartSeries,
-  ApexChart,
-  ApexNonAxisChartSeries,
-  ChartComponent,
-} from 'ng-apexcharts';
-import { RiskService } from '../../core/risk.service';
-import { errorMessage } from '../../core/api-error';
-import { Dashboard, RiskLevel } from '../../core/models';
-import { RISK_LABEL, RISK_LEVELS, RiskBadge } from '../../shared/risk-badge';
-import { BRAND, CHART_BASE, GOAL_COLOR, GRID, RISK_COLOR } from '../../shared/chart-theme';
+import { ApexAxisChartSeries, ApexChart, ApexNonAxisChartSeries, ApexXAxis, ChartComponent } from 'ng-apexcharts';
+import { DashboardService } from '../../core/dashboard.service';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { DashboardSummary, PatientWithLatestTriage, RiskLevel } from '../../core/models';
+import { RISK_LEVELS, RiskBadge } from '../../shared/risk-badge';
+import { CHART_BASE, GRID, RISK_COLOR } from '../../shared/chart-theme';
+
+/** Count of today's triages for one level, read from the summary. */
+function countOf(summary: DashboardSummary, level: RiskLevel): number {
+  const counts: Record<RiskLevel, number> = {
+    CRITICAL: summary.critical,
+    HIGH: summary.high,
+    MODERATE: summary.moderate,
+    LOW: summary.low,
+  };
+  return counts[level];
+}
 
 @Component({
   selector: 'app-home',
@@ -20,83 +25,75 @@ import { BRAND, CHART_BASE, GOAL_COLOR, GRID, RISK_COLOR } from '../../shared/ch
 })
 export class Home {
   private readonly router = inject(Router);
+  private readonly dashboardService = inject(DashboardService);
+  readonly i18n = inject(I18nService);
+  readonly t = this.i18n.t;
 
-  readonly data = signal<Dashboard | null>(null);
+  // Cards and charts: GET /api/v1/dashboard/summary
+  readonly summary = signal<DashboardSummary | null>(null);
   readonly error = signal('');
 
+  // Priority queue: latest triage of each patient
+  readonly queue = signal<PatientWithLatestTriage[] | null>(null);
+  readonly queueError = signal('');
+
   readonly levels = RISK_LEVELS;
-  readonly label = RISK_LABEL;
-  readonly riskColor = RISK_COLOR;
   readonly gridOptions = GRID;
 
   constructor() {
-    inject(RiskService)
-      .getDashboard()
-      .subscribe({
-        next: (d) => this.data.set(d),
-        error: (err) => this.error.set(errorMessage(err, 'Não foi possível carregar o painel.')),
-      });
+    this.dashboardService.getSummary().subscribe({
+      next: (s) => this.summary.set(s),
+      error: (err) => this.error.set(this.i18n.apiError(err, 'error.loadDashboard')),
+    });
+    this.dashboardService.getPatientsWithLatestTriage().subscribe({
+      next: (list) => this.queue.set(list.filter((x) => x.latest?.riskLevel).slice(0, 6)),
+      error: (err) => this.queueError.set(this.i18n.apiError(err, 'error.loadQueue')),
+    });
+  }
+
+  count(level: RiskLevel): number {
+    const s = this.summary();
+    return s ? countOf(s, level) : 0;
+  }
+
+  /** Share of today's triages in a level. */
+  percent(level: RiskLevel): number {
+    const total = this.summary()?.triagedToday ?? 0;
+    return total ? Math.round((100 * this.count(level)) / total) : 0;
+  }
+
+  colorOf(level: RiskLevel): string {
+    return RISK_COLOR[level];
   }
 
   openPatient(id: number): void {
     this.router.navigate(['/patients', id]);
   }
 
-  /** Levels that have at least one patient (for the stratification bar). */
-  readonly segments = computed(() => {
-    const d = this.data();
-    return d ? RISK_LEVELS.filter((l) => d.counts[l] > 0).map((l) => ({ level: l, n: d.counts[l] })) : [];
-  });
-
-  readonly referred = computed(() => {
-    const d = this.data();
-    return d ? d.counts.Critical + d.counts.High : 0;
-  });
-
-  // ---------- Trend summaries above the line charts ----------
-  /** Last month with data, and the change since the first month with data. */
-  trend(values: (number | null)[]): { last: number | null; delta: number | null } {
-    const known = values.filter((v): v is number => v !== null);
-    if (known.length === 0) return { last: null, delta: null };
-    return { last: known.at(-1)!, delta: known.length > 1 ? known.at(-1)! - known[0] : null };
-  }
-  readonly systolicTrend = computed(() => this.trend(this.data()?.monthly.systolic ?? []));
-  readonly diastolicTrend = computed(() => this.trend(this.data()?.monthly.diastolic ?? []));
-  readonly glucoseTrend = computed(() => this.trend(this.data()?.monthly.glucose ?? []));
-  abs = Math.abs;
-
-  // ---------- Charts ----------
-  readonly lineChart: ApexChart = { ...CHART_BASE, type: 'line', height: 260 };
-  readonly categories = computed(() => this.data()?.monthly.labels ?? []);
-
-  readonly bpSeries = computed<ApexAxisChartSeries>(() => [
-    { name: 'Sistólica', data: this.data()?.monthly.systolic ?? [] },
-    { name: 'Diastólica', data: this.data()?.monthly.diastolic ?? [] },
-  ]);
-  readonly bpColors = [BRAND, RISK_COLOR.High];
-  readonly bpGoals: ApexAnnotations = {
-    yaxis: [
-      { y: 140, strokeDashArray: 6, borderColor: GOAL_COLOR, label: { text: 'Meta sistólica 140', style: { color: GOAL_COLOR, background: 'transparent' }, borderColor: 'transparent' } },
-      { y: 90, strokeDashArray: 6, borderColor: GOAL_COLOR, label: { text: 'Meta diastólica 90', style: { color: GOAL_COLOR, background: 'transparent' }, borderColor: 'transparent' } },
-    ],
-  };
-
-  readonly glucoseSeries = computed<ApexAxisChartSeries>(() => [
-    { name: 'Glicemia média', data: this.data()?.monthly.glucose ?? [] },
-  ]);
-  readonly glucoseGoal: ApexAnnotations = {
-    yaxis: [
-      { y: 126, strokeDashArray: 6, borderColor: GOAL_COLOR, label: { text: 'Referência jejum 126', style: { color: GOAL_COLOR, background: 'transparent' }, borderColor: 'transparent' } },
-    ],
-  };
-
-  readonly donutChart: ApexChart = { ...CHART_BASE, type: 'donut', height: 240 };
-  readonly donutSeries = computed<ApexNonAxisChartSeries>(() =>
-    RISK_LEVELS.map((l) => this.data()?.counts[l] ?? 0),
+  /** Levels with at least one triage today (segments of the stratification bar). */
+  readonly segments = computed(() =>
+    RISK_LEVELS.filter((l) => this.count(l) > 0).map((l) => ({ level: l, n: this.count(l) })),
   );
-  readonly donutLabels = RISK_LEVELS.map((l) => RISK_LABEL[l]);
-  readonly donutColors = RISK_LEVELS.map((l) => RISK_COLOR[l]);
-  colorOf(level: RiskLevel): string {
-    return RISK_COLOR[level];
-  }
+
+  // ---------- Charts, built only from the summary numbers ----------
+  private readonly values = computed(() => RISK_LEVELS.map((l) => this.count(l)));
+  readonly colors = RISK_LEVELS.map((l) => RISK_COLOR[l]);
+  /** Level names in the current language (recomputed when EN | PT changes). */
+  readonly labels = computed(() => RISK_LEVELS.map((l) => this.i18n.riskLabel(l)));
+
+  readonly donutChart: ApexChart = { ...CHART_BASE, type: 'donut', height: 280 };
+  readonly donutSeries = computed<ApexNonAxisChartSeries>(() => this.values());
+
+  readonly barChart: ApexChart = { ...CHART_BASE, type: 'bar', height: 280 };
+  /** Category labels, and only whole numbers on the value axis (no "0.5 triage"). */
+  readonly barXaxis = computed<ApexXAxis>(() => ({
+    categories: this.labels(),
+    labels: { formatter: (value: string) => (Number.isInteger(Number(value)) ? value : '') },
+  }));
+  readonly barSeries = computed<ApexAxisChartSeries>(() => [
+    { name: this.t('home.barSeries'), data: this.values() },
+  ]);
+  readonly donutOptions = computed(() => ({
+    pie: { donut: { labels: { show: true, total: { show: true, label: this.t('home.donutTotal') } } } },
+  }));
 }

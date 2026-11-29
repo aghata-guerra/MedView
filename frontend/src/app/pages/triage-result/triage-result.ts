@@ -1,14 +1,11 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { switchMap, tap } from 'rxjs';
 import { TriageService } from '../../core/triage.service';
-import { RiskService } from '../../core/risk.service';
-import { errorMessage } from '../../core/api-error';
-import { RiskAssessment, Triage } from '../../core/models';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { Triage } from '../../core/models';
 import { RiskBadge } from '../../shared/risk-badge';
-import { formatDateTime } from '../../shared/format';
 
-/** Result of one triage: risk level, reasons and suggested referral. */
+/** Result of one triage: risk level, reasons and suggested referral, as computed by the server. */
 @Component({
   selector: 'app-triage-result',
   imports: [RouterLink, RiskBadge],
@@ -16,31 +13,29 @@ import { formatDateTime } from '../../shared/format';
 })
 export class TriageResult implements OnInit {
   private readonly triageService = inject(TriageService);
-  private readonly riskService = inject(RiskService);
+  readonly i18n = inject(I18nService);
+  readonly t = this.i18n.t;
 
   /** Triage id from the route /triages/:id */
   readonly id = input.required<string>();
 
   readonly triage = signal<Triage | null>(null);
-  readonly risk = signal<RiskAssessment | null>(null);
   readonly error = signal('');
-  readonly formatDateTime = formatDateTime;
 
   ngOnInit(): void {
-    this.triageService
-      .getById(Number(this.id()))
-      .pipe(
-        tap((triage) => this.triage.set(triage)),
-        switchMap((triage) => this.riskService.assess(triage)),
-      )
-      .subscribe({
-        next: (risk) => this.risk.set(risk),
-        error: (err) => this.error.set(errorMessage(err, 'Triagem não encontrada.')),
-      });
+    this.triageService.getById(Number(this.id())).subscribe({
+      next: (triage) => this.triage.set(triage),
+      error: (err) => this.error.set(this.i18n.apiError(err, 'error.triageNotFound')),
+    });
+  }
+
+  /** CSS class of the referral box ("alert-high"...), gray when not classified. */
+  alertClass(t: Triage): string {
+    return 'alert alert-' + (t.riskLevel ? t.riskLevel.toLowerCase() : 'none');
   }
 
   yesNo(value: boolean): string {
-    return value ? 'Sim' : 'Não';
+    return value ? this.t('common.yes') : this.t('common.no');
   }
 
   print(): void {

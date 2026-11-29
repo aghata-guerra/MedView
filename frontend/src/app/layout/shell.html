@@ -1,16 +1,18 @@
 <div class="app">
   <header class="app-header">
-    <a routerLink="/home" aria-label="MedView – página inicial"><app-logo /></a>
+    <a routerLink="/home" [attr.aria-label]="t('shell.homeAria')"><app-logo /></a>
 
-    <nav aria-label="Principal">
-      <a routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page">Painel</a>
-      <a routerLink="/patients" routerLinkActive="active" ariaCurrentWhenActive="page">Pacientes</a>
-      <a routerLink="/assessment" routerLinkActive="active" ariaCurrentWhenActive="page">Avaliação de risco</a>
+    <nav [attr.aria-label]="t('shell.navAria')">
+      <a routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page">{{ t('nav.home') }}</a>
+      <a routerLink="/patients" routerLinkActive="active" ariaCurrentWhenActive="page">{{ t('nav.patients') }}</a>
+      <a routerLink="/assessment" routerLinkActive="active" ariaCurrentWhenActive="page">{{ t('nav.assessment') }}</a>
     </nav>
+
+    <app-lang-switch />
 
     <div class="who-header">
       <b>{{ doctor()?.name }}</b>
-      <span>Médico(a)</span>
+      <span>{{ t('shell.role') }}</span>
     </div>
 
     <div class="user-menu">
@@ -20,7 +22,7 @@
         aria-haspopup="true"
         [attr.aria-expanded]="menuOpen()"
         aria-controls="userPanel"
-        aria-label="Menu do médico"
+        [attr.aria-label]="t('shell.menuAria')"
         (click)="toggleMenu()"
       >
         {{ initials() }}
@@ -31,7 +33,7 @@
             <b>{{ doctor()?.name }}</b>
             <span>{{ doctor()?.email }}</span>
           </div>
-          <button type="button" class="logout" (click)="logout()">Sair</button>
+          <button type="button" class="logout" (click)="logout()">{{ t('shell.logout') }}</button>
         </div>
       }
     </div>

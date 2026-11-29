@@ -3,7 +3,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 import { PatientService } from '../../core/patient.service';
-import { errorMessage } from '../../core/api-error';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { Patient } from '../../core/models';
 import { ageFrom } from '../../shared/format';
 
@@ -16,6 +16,8 @@ import { ageFrom } from '../../shared/format';
 export class Assessment {
   private readonly patientService = inject(PatientService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
+  readonly t = this.i18n.t;
 
   readonly search = signal('');
   readonly loading = signal(true);
@@ -30,7 +32,7 @@ export class Assessment {
       switchMap((name) =>
         this.patientService.search(name).pipe(
           catchError((err) => {
-            this.error.set(errorMessage(err));
+            this.error.set(this.i18n.apiError(err));
             return of([] as Patient[]);
           }),
         ),

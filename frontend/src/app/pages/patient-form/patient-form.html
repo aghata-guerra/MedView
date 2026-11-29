@@ -1,45 +1,45 @@
 <section class="panel narrow">
-  <h1>{{ isEdit ? 'Editar paciente' : 'Cadastrar paciente' }}</h1>
+  <h1>{{ isEdit ? t('pform.titleEdit') : t('pform.titleNew') }}</h1>
 
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <fieldset>
-      <legend>Identificação</legend>
+      <legend>{{ t('pform.identification') }}</legend>
       <div class="fields two">
         <div class="f">
-          <label for="name">Nome completo</label>
+          <label for="name">{{ t('pform.name') }}</label>
           <input id="name" formControlName="name" autocomplete="off" />
-          @if (invalid('name')) { <small class="field-error">Informe o nome.</small> }
+          @if (invalid('name')) { <small class="field-error">{{ t('pform.nameRequired') }}</small> }
           @if (errors()['name']) { <small class="field-error">{{ errors()['name'] }}</small> }
         </div>
         <div class="f">
-          <label for="birthDate">Data de nascimento</label>
+          <label for="birthDate">{{ t('pform.birthDate') }}</label>
           <input id="birthDate" type="date" formControlName="birthDate" [max]="maxDate" />
-          @if (invalid('birthDate')) { <small class="field-error">Informe uma data no passado.</small> }
+          @if (invalid('birthDate')) { <small class="field-error">{{ t('pform.birthDateInvalid') }}</small> }
           @if (errors()['birthDate']) { <small class="field-error">{{ errors()['birthDate'] }}</small> }
         </div>
       </div>
-      <small class="muted">A idade é calculada pela data de nascimento e entra na classificação de risco.</small>
+      <small class="muted">{{ t('pform.ageHint') }}</small>
     </fieldset>
 
     <fieldset formGroupName="address">
-      <legend>Endereço</legend>
+      <legend>{{ t('pform.address') }}</legend>
       <div class="f">
-        <label for="street">Rua e número</label>
+        <label for="street">{{ t('pform.street') }}</label>
         <input id="street" formControlName="street" />
-        @if (invalid('address.street')) { <small class="field-error">Informe a rua.</small> }
+        @if (invalid('address.street')) { <small class="field-error">{{ t('pform.streetRequired') }}</small> }
         @if (errors()['address.street']) { <small class="field-error">{{ errors()['address.street'] }}</small> }
       </div>
       <div class="fields city-state">
         <div class="f">
-          <label for="city">Cidade</label>
+          <label for="city">{{ t('pform.city') }}</label>
           <input id="city" formControlName="city" />
-          @if (invalid('address.city')) { <small class="field-error">Informe a cidade.</small> }
+          @if (invalid('address.city')) { <small class="field-error">{{ t('pform.cityRequired') }}</small> }
           @if (errors()['address.city']) { <small class="field-error">{{ errors()['address.city'] }}</small> }
         </div>
         <div class="f">
-          <label for="state">UF</label>
+          <label for="state">{{ t('pform.state') }}</label>
           <input id="state" formControlName="state" maxlength="2" placeholder="PE" class="uppercase" />
-          @if (invalid('address.state')) { <small class="field-error">Informe a UF.</small> }
+          @if (invalid('address.state')) { <small class="field-error">{{ t('pform.stateRequired') }}</small> }
           @if (errors()['address.state']) { <small class="field-error">{{ errors()['address.state'] }}</small> }
         </div>
       </div>
@@ -48,9 +48,9 @@
     <p class="form-error" role="alert">{{ error() }}</p>
     <div class="btns">
       <button class="btn" type="submit" [disabled]="saving()">
-        {{ saving() ? 'Salvando…' : isEdit ? 'Salvar alterações' : 'Cadastrar e iniciar triagem' }}
+        {{ saving() ? t('pform.saving') : isEdit ? t('pform.saveChanges') : t('pform.createAndTriage') }}
       </button>
-      <a class="btn ghost" [routerLink]="isEdit ? ['/patients', id()] : ['/patients']">Cancelar</a>
+      <a class="btn ghost" [routerLink]="isEdit ? ['/patients', id()] : ['/patients']">{{ t('common.cancel') }}</a>
     </div>
   </form>
 </section>

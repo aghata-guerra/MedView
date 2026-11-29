@@ -13,11 +13,12 @@
   --on-brand: #fff;
   --warn-bg: #fff4ec;
 
-  /* Risk levels (also used by the charts, see shared/chart-theme.ts) */
-  --risk-low: #12a150;
-  --risk-moderate: #b7791f;
-  --risk-high: #d9480f;
-  --risk-critical: #c81e3a;
+  /* Risk levels: green, yellow, orange, red (same values in shared/chart-theme.ts) */
+  --risk-low: #16a34a;
+  --risk-moderate: #ca8a04;
+  --risk-high: #ea580c;
+  --risk-critical: #dc2626;
+  --risk-none: #98a2b3;
 
   color-scheme: light;
 }
@@ -132,6 +133,35 @@ main > * > * + * {
 .who-header b {
   display: block;
   color: var(--ink);
+}
+
+/* EN | PT language switch */
+.lang-switch {
+  display: inline-flex;
+  background: var(--card);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.lang-switch button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.lang-switch button.active {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.auth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.auth-top .lang-switch {
+  background: var(--soft);
 }
 
 /* ---------- Doctor menu ---------- */
@@ -336,9 +366,22 @@ main > * > * + * {
   border-radius: 20px;
   padding: 16px;
 }
+.kpis.five {
+  grid-template-columns: repeat(5, 1fr);
+}
 .kpi span {
   color: var(--mute);
   font-size: 12.5px;
+}
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.badge.risk-moderate {
+  color: #422006;
 }
 .kpi b {
   display: block;
@@ -372,6 +415,10 @@ main > * > * + * {
 }
 .risk-critical {
   background: var(--risk-critical);
+}
+.risk-none {
+  background: var(--line);
+  color: var(--mute);
 }
 
 /* Buttons */
@@ -434,6 +481,12 @@ main > * > * + * {
 button.row {
   width: 100%;
   text-align: left;
+}
+.row.static:hover {
+  background: var(--soft);
+}
+.referral-cell {
+  max-width: 260px;
 }
 .row .grow {
   flex: 1;
@@ -616,9 +669,7 @@ textarea {
   max-width: 440px;
   margin: 64px auto;
 }
-.auth-card .logo {
-  margin-bottom: 18px;
-}
+
 .auth-card .logo svg {
   width: 44px;
   height: 44px;
@@ -693,6 +744,9 @@ textarea {
 .alert-critical {
   --alert-color: var(--risk-critical);
 }
+.alert-none {
+  --alert-color: var(--risk-none);
+}
 ul.why {
   margin: 0 0 18px;
   padding-left: 18px;
@@ -718,7 +772,8 @@ dl.data dd {
 
 /* ---------- Responsive and print ---------- */
 @media (max-width: 1100px) {
-  .kpis {
+  .kpis,
+  .kpis.five {
     grid-template-columns: 1fr 1fr;
   }
   .g2-equal,

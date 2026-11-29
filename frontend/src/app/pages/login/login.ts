@@ -3,17 +3,20 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth.service';
-import { errorMessage } from '../../core/api-error';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { Logo } from '../../shared/logo';
+import { LangSwitch } from '../../shared/lang-switch';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, Logo],
+  imports: [ReactiveFormsModule, RouterLink, Logo, LangSwitch],
   templateUrl: './login.html',
 })
 export class Login {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
+  readonly t = this.i18n.t;
 
   /** Query params: ?expired=1 (session expired) or ?registered=1 (account just created). */
   readonly expired = input<string>();
@@ -29,7 +32,7 @@ export class Login {
   submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.error.set('Preencha e-mail e senha.');
+      this.error.set(this.t('login.fillBoth'));
       return;
     }
     this.loading.set(true);
@@ -38,7 +41,7 @@ export class Login {
       next: () => this.router.navigate(['/home']),
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
-        this.error.set(err.status === 401 ? 'E-mail ou senha inválidos.' : errorMessage(err));
+        this.error.set(err.status === 401 ? this.t('login.invalid') : this.i18n.apiError(err));
       },
     });
   }

@@ -1,5 +1,4 @@
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, OnInit, inject, input, signal } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -10,11 +9,12 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { PatientService } from '../../core/patient.service';
 import { TriageService } from '../../core/triage.service';
-import { RiskService } from '../../core/risk.service';
-import { errorMessage, fieldErrors } from '../../core/api-error';
-import { Patient, TriageRequest } from '../../core/models';
+import { fieldErrors } from '../../core/api-error';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslationKey } from '../../core/i18n/en';
+import { Patient, Referral, RiskLevel, TriageRequest } from '../../core/models';
 import { ageFrom } from '../../shared/format';
-import { RiskBadge } from '../../shared/risk-badge';
+import { RISK_LEVELS, RiskBadge } from '../../shared/risk-badge';
 
 /** Same rule as the backend: systolic must be greater than diastolic. */
 function systolicAboveDiastolic(group: AbstractControl): ValidationErrors | null {
@@ -32,7 +32,8 @@ export class TriageForm implements OnInit {
   private readonly patientService = inject(PatientService);
   private readonly triageService = inject(TriageService);
   private readonly router = inject(Router);
-  private readonly riskService = inject(RiskService);
+  readonly i18n = inject(I18nService);
+  readonly t = this.i18n.t;
 
   /** Patient id from the route /assessment/:id */
   readonly id = input.required<string>();
@@ -43,14 +44,14 @@ export class TriageForm implements OnInit {
   readonly saving = signal(false);
   readonly age = ageFrom;
 
-  /** Comorbidity checkboxes: [field name in the API, label on screen]. */
-  readonly comorbidities = [
-    ['diabetes', 'Diabetes'],
-    ['hypertension', 'Hipertensão'],
-    ['cardiovascularDisease', 'Doença cardiovascular'],
-    ['kidneyDisease', 'Doença renal'],
-    ['obesity', 'Obesidade'],
-  ] as const;
+  /** Comorbidity checkboxes: [field name in the API, translation key of the label]. */
+  readonly comorbidities: readonly (readonly [string, TranslationKey])[] = [
+    ['diabetes', 'comorb.diabetes'],
+    ['hypertension', 'comorb.hypertension'],
+    ['cardiovascularDisease', 'comorb.cardiovascularDisease'],
+    ['kidneyDisease', 'comorb.kidneyDisease'],
+    ['obesity', 'comorb.obesity'],
+  ];
 
   // Limits follow the API: systolic 50–300, diastolic 30–200, glucose 20–1000, notes up to 500.
   readonly form = inject(FormBuilder).group(
@@ -69,34 +70,19 @@ export class TriageForm implements OnInit {
     { validators: systolicAboveDiastolic },
   );
 
-  /** Form values as a signal, so the preview updates while the doctor types. */
-  private readonly values = toSignal(this.form.valueChanges, { initialValue: this.form.value });
-
-  /** Live risk preview (side panel). null until pressure, glucose and fasting are filled in. */
-  readonly preview = computed(() => {
-    const v = this.values();
-    const patient = this.patient();
-    if (!patient || v.systolicPressure == null || v.diastolicPressure == null || v.glucoseMgDl == null || v.fasting == null) {
-      return null;
-    }
-    return this.riskService.preview({
-      systolicPressure: v.systolicPressure,
-      diastolicPressure: v.diastolicPressure,
-      glucoseMgDl: v.glucoseMgDl,
-      fasting: v.fasting,
-      diabetes: !!v.diabetes,
-      hypertension: !!v.hypertension,
-      cardiovascularDisease: !!v.cardiovascularDisease,
-      kidneyDisease: !!v.kidneyDisease,
-      obesity: !!v.obesity,
-      ageAtTriage: ageFrom(patient.birthDate),
-    });
-  });
+  /** Side panel: what each level means and where the patient is referred. */
+  readonly levels = RISK_LEVELS;
+  readonly levelReferral: Record<RiskLevel, Referral> = {
+    LOW: 'PRIMARY_CARE_ROUTINE',
+    MODERATE: 'PRIMARY_CARE_PRIORITY',
+    HIGH: 'SPECIALIST_VIA_REGULATION',
+    CRITICAL: 'EMERGENCY_CARE',
+  };
 
   ngOnInit(): void {
     this.patientService.getById(Number(this.id())).subscribe({
       next: (patient) => this.patient.set(patient),
-      error: (err) => this.error.set(errorMessage(err, 'Paciente não encontrado.')),
+      error: (err) => this.error.set(this.i18n.apiError(err, 'error.patientNotFound')),
     });
   }
 
@@ -134,7 +120,7 @@ export class TriageForm implements OnInit {
         this.saving.set(false);
         this.errors.set(fieldErrors(err));
         // 422 = business rule, e.g. systolic not above diastolic or patient without birth date
-        this.error.set(errorMessage(err, 'Não foi possível salvar a triagem.'));
+        this.error.set(this.i18n.apiError(err, 'error.saveTriage'));
       },
     });
   }

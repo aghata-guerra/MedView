@@ -1,4 +1,4 @@
-/* Small date helpers. The API sends dates without time zone, so they are read as local time. */
+/* Small date helpers. Date display (which depends on the language) is in I18nService. */
 
 /** "1958-03-14" -> age in full years today. */
 export function ageFrom(birthDate: string): number {
@@ -9,18 +9,6 @@ export function ageFrom(birthDate: string): number {
     today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day);
   if (!hadBirthday) age--;
   return age;
-}
-
-/** "1958-03-14" -> "14/03/1958" */
-export function formatDate(isoDate: string): string {
-  const [year, month, day] = isoDate.split('-');
-  return `${day}/${month}/${year}`;
-}
-
-/** "2026-11-28T14:05:00" -> "28/11/2026 14:05" */
-export function formatDateTime(localDateTime: string): string {
-  const date = new Date(localDateTime);
-  return date.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 }
 
 /** Today as "yyyy-MM-dd" (used as the max of the birth date input). */

@@ -1,12 +1,12 @@
 <section class="panel narrow">
-  <h2>Nova avaliação de risco</h2>
-  <p class="muted">Escolha o paciente que será avaliado agora.</p>
+  <h2>{{ t('assess.title') }}</h2>
+  <p class="muted">{{ t('assess.subtitle') }}</p>
 
   <div class="tools">
     <input
       type="search"
-      placeholder="Buscar paciente pelo nome"
-      aria-label="Buscar paciente pelo nome"
+      [placeholder]="t('list.search')"
+      [attr.aria-label]="t('list.search')"
       [value]="search()"
       (input)="search.set($any($event.target).value)"
       autofocus
@@ -23,16 +23,16 @@
         <span class="ini small">{{ p.name.charAt(0) }}</span>
         <span class="grow">
           <b>{{ p.name }}</b>
-          <small>{{ age(p.birthDate) }} anos · {{ p.address.city }}/{{ p.address.state }}</small>
+          <small>{{ t('common.years', { n: age(p.birthDate) }) }} · {{ p.address.city }}/{{ p.address.state }}</small>
         </span>
-        <span class="btn small">Avaliar</span>
+        <span class="btn small">{{ t('list.assess') }}</span>
       </button>
     } @empty {
-      <p class="muted">{{ loading() ? 'Carregando…' : 'Nenhum paciente encontrado.' }}</p>
+      <p class="muted">{{ loading() ? t('common.loading') : t('assess.noneFound') }}</p>
     }
   </div>
 
   <div class="btns">
-    <a class="btn ghost" routerLink="/patients/new">Paciente novo? Cadastrar</a>
+    <a class="btn ghost" routerLink="/patients/new">{{ t('assess.newPatient') }}</a>
   </div>
 </section>

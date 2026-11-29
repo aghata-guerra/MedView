@@ -1,17 +1,21 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
+import { I18nService } from '../core/i18n/i18n.service';
 import { Logo } from '../shared/logo';
+import { LangSwitch } from '../shared/lang-switch';
 
 /** Layout of the logged-in area: header with navigation and doctor menu, page below. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo, LangSwitch],
   templateUrl: './shell.html',
   host: { '(document:click)': 'closeMenuOnOutsideClick($event)' },
 })
 export class Shell {
   private readonly auth = inject(AuthService);
+
+  readonly t = inject(I18nService).t;
 
   readonly doctor = this.auth.doctor;
   readonly menuOpen = signal(false);

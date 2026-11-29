@@ -2,60 +2,69 @@
   <p class="notice error">{{ error() }}</p>
 }
 
-@if (triage(); as t) {
+@if (triage(); as tri) {
   <div class="grid result-grid">
     <section class="panel result-main" aria-live="polite">
-      @if (risk(); as r) {
-        <div class="result-head" [class]="'tone-' + r.level.toLowerCase()">
-          <div>
-            <span class="muted">Classificação de risco</span>
-            <h1>{{ t.patientName }}</h1>
-          </div>
-          <div class="result-level">
-            <app-risk-badge [level]="r.level" />
-            <small class="muted">pontuação {{ r.score }}</small>
-          </div>
+      <div class="result-head">
+        <div>
+          <span class="muted">{{ t('result.label') }}</span>
+          <h1>{{ tri.patientName }}</h1>
         </div>
-
-        <div class="alert" [class]="'alert-' + r.level.toLowerCase()">
-          <b>Encaminhamento sugerido</b>
-          {{ r.referral }}
-        </div>
-
-        <h2>Por que este nível</h2>
-        <ul class="why">
-          @for (reason of r.reasons; track reason) {
-            <li>{{ reason }}</li>
+        <div class="result-level">
+          <app-risk-badge [level]="tri.riskLevel" />
+          @if (tri.riskScore !== null) {
+            <small class="muted">{{ t('result.score', { n: tri.riskScore }) }}</small>
           }
-        </ul>
+        </div>
+      </div>
+
+      @if (tri.riskLevel) {
+        <div [class]="alertClass(tri)">
+          <b>{{ t('result.referral') }}</b>
+          {{ tri.referral ? i18n.referralLabel(tri.referral) : t('result.referralMissing') }}
+        </div>
+
+        <h2>{{ t('result.reasons') }}</h2>
+        @if (tri.riskReasons?.length) {
+          <ul class="why">
+            @for (reason of tri.riskReasons; track reason) {
+              <li>{{ reason }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">{{ t('result.noReasons') }}</p>
+        }
+      } @else {
+        <div class="alert alert-none">
+          <b>{{ t('result.notClassifiedTitle') }}</b>
+          {{ t('result.notClassifiedText') }}
+        </div>
       }
 
       <div class="btns no-print">
-        <a class="btn" [routerLink]="['/patients', t.patientId]">Ver histórico do paciente</a>
-        <a class="btn ghost" routerLink="/patients">Triar outro paciente</a>
-        <button class="btn ghost" type="button" (click)="print()">Imprimir</button>
+        <a class="btn" [routerLink]="['/patients', tri.patientId]">{{ t('result.viewHistory') }}</a>
+        <a class="btn ghost" routerLink="/assessment">{{ t('result.triageAnother') }}</a>
+        <button class="btn ghost" type="button" (click)="print()">{{ t('result.print') }}</button>
       </div>
-      <p class="note">
-        Apoio à decisão: a conduta final é sempre do médico. Classificação simulada até a
-        integração com o backend.
-      </p>
+      <p class="note">{{ t('common.serverNote') }}</p>
     </section>
 
     <section class="panel" aria-labelledby="dataTitle">
-      <h2 id="dataTitle">Dados da triagem</h2>
+      <h2 id="dataTitle">{{ t('result.data') }}</h2>
       <dl class="data">
-        <dt>Data e hora</dt><dd>{{ formatDateTime(t.triagedAt) }}</dd>
-        <dt>Médico(a)</dt><dd>{{ t.doctorName }}</dd>
-        <dt>Idade na triagem</dt><dd>{{ t.ageAtTriage }} anos</dd>
-        <dt>Pressão arterial</dt><dd>{{ t.systolicPressure }}/{{ t.diastolicPressure }} mmHg</dd>
-        <dt>Glicemia</dt><dd>{{ t.glucoseMgDl }} mg/dL ({{ t.fasting ? 'em jejum' : 'casual' }})</dd>
-        <dt>Diabetes</dt><dd>{{ yesNo(t.diabetes) }}</dd>
-        <dt>Hipertensão</dt><dd>{{ yesNo(t.hypertension) }}</dd>
-        <dt>Doença cardiovascular</dt><dd>{{ yesNo(t.cardiovascularDisease) }}</dd>
-        <dt>Doença renal</dt><dd>{{ yesNo(t.kidneyDisease) }}</dd>
-        <dt>Obesidade</dt><dd>{{ yesNo(t.obesity) }}</dd>
-        @if (t.notes) {
-          <dt>Observações</dt><dd>{{ t.notes }}</dd>
+        <dt>{{ t('result.dateTime') }}</dt><dd>{{ i18n.dateTime(tri.triagedAt) }}</dd>
+        <dt>{{ t('result.doctor') }}</dt><dd>{{ tri.doctorName }}</dd>
+        <dt>{{ t('result.age') }}</dt><dd>{{ t('common.years', { n: tri.ageAtTriage }) }}</dd>
+        <dt>{{ t('result.bp') }}</dt><dd>{{ tri.systolicPressure }}/{{ tri.diastolicPressure }} mmHg</dd>
+        <dt>{{ t('result.glucose') }}</dt>
+        <dd>{{ tri.glucoseMgDl }} mg/dL ({{ tri.fasting ? t('glucose.fasting') : t('glucose.random') }})</dd>
+        <dt>{{ t('comorb.diabetes') }}</dt><dd>{{ yesNo(tri.diabetes) }}</dd>
+        <dt>{{ t('comorb.hypertension') }}</dt><dd>{{ yesNo(tri.hypertension) }}</dd>
+        <dt>{{ t('comorb.cardiovascularDisease') }}</dt><dd>{{ yesNo(tri.cardiovascularDisease) }}</dd>
+        <dt>{{ t('comorb.kidneyDisease') }}</dt><dd>{{ yesNo(tri.kidneyDisease) }}</dd>
+        <dt>{{ t('comorb.obesity') }}</dt><dd>{{ yesNo(tri.obesity) }}</dd>
+        @if (tri.notes) {
+          <dt>{{ t('result.notes') }}</dt><dd>{{ tri.notes }}</dd>
         }
       </dl>
     </section>

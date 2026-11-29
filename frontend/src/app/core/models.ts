@@ -88,38 +88,38 @@ export interface Triage {
   kidneyDisease: boolean;
   obesity: boolean;
   notes: string | null;
+
+  // Risk classification, computed by the server when the triage is created.
+  // Triages created before the risk engine existed may have these empty (null or []).
+  riskLevel: RiskLevel | null;
+  riskScore: number | null;
+  riskReasons: string[] | null; // in English, e.g. "Stage 1 hypertension range (150/95 mmHg)"
+  referral: Referral | null;
 }
 
-// ---------- Not in the backend yet (provisional names, served by risk.service.ts) ----------
-export type RiskLevel = 'Low' | 'Moderate' | 'High' | 'Critical';
+export type RiskLevel = 'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL';
 
-export interface RiskAssessment {
-  level: RiskLevel;
-  score: number;
-  reasons: string[];
-  referral: string;
-}
+export type Referral =
+  | 'PRIMARY_CARE_ROUTINE'
+  | 'PRIMARY_CARE_PRIORITY'
+  | 'SPECIALIST_VIA_REGULATION'
+  | 'EMERGENCY_CARE';
 
+// ---------- Dashboard (/api/v1/dashboard/summary) ----------
 export interface DashboardSummary {
+  date: string; // today, yyyy-MM-dd
   triagedToday: number;
-  counts: Record<RiskLevel, number>;
+  critical: number;
+  high: number;
+  moderate: number;
+  low: number;
 }
 
-/** A patient with their latest triage and its risk (null if never triaged). */
-export interface PatientRisk {
+// ---------- Built by the front end (no endpoint for this yet) ----------
+/** A patient with their latest triage (null if never triaged). */
+export interface PatientWithLatestTriage {
   patient: Patient;
   latest: Triage | null;
-  risk: RiskAssessment | null;
-}
-
-/** Everything the home page shows. */
-export interface Dashboard extends DashboardSummary {
-  totalPatients: number;
-  triagedPatients: number;
-  bpAboveTarget: number; // latest triage >= 140/90
-  highGlucose: number; // latest triage above the fasting/random limit
-  priority: PatientRisk[]; // most severe first
-  monthly: { labels: string[]; systolic: (number | null)[]; diastolic: (number | null)[]; glucose: (number | null)[] };
 }
 
 // ---------- Errors (ProblemDetail) ----------

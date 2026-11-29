@@ -1,21 +1,21 @@
 <section class="panel">
   <div class="page-head">
-    <h2>Pacientes <span class="muted">({{ rows().length }}, em ordem de prioridade)</span></h2>
-    <a class="btn" routerLink="/patients/new">Cadastrar paciente</a>
+    <h2>{{ t('list.title') }} <span class="muted">{{ t('list.count', { n: rows().length }) }}</span></h2>
+    <a class="btn" routerLink="/patients/new">{{ t('list.newPatient') }}</a>
   </div>
 
   <div class="tools">
     <input
       type="search"
-      placeholder="Buscar paciente pelo nome"
-      aria-label="Buscar paciente pelo nome"
+      [placeholder]="t('list.search')"
+      [attr.aria-label]="t('list.search')"
       [value]="search()"
       (input)="search.set($any($event.target).value)"
     />
-    <select aria-label="Filtrar por nível de risco" (change)="setLevel($any($event.target).value)">
-      <option value="all">Todos os níveis</option>
+    <select [attr.aria-label]="t('list.filterAria')" (change)="setLevel($any($event.target).value)">
+      <option value="all" [selected]="levelFilter() === 'all'">{{ t('list.allLevels') }}</option>
       @for (level of levels; track level) {
-        <option [value]="level">{{ label[level] }}</option>
+        <option [value]="level" [selected]="levelFilter() === level">{{ i18n.riskLabel(level) }}</option>
       }
     </select>
   </div>
@@ -28,13 +28,13 @@
     <table>
       <thead>
         <tr>
-          <th>Paciente</th>
-          <th>Condições</th>
-          <th>PA</th>
-          <th>Glicemia</th>
-          <th>Risco</th>
-          <th>Encaminhamento</th>
-          <th>Última triagem</th>
+          <th>{{ t('list.thPatient') }}</th>
+          <th>{{ t('list.thConditions') }}</th>
+          <th>{{ t('label.bp') }}</th>
+          <th>{{ t('label.glucose') }}</th>
+          <th>{{ t('list.thRisk') }}</th>
+          <th>{{ t('list.thReferral') }}</th>
+          <th>{{ t('list.thLastTriage') }}</th>
           <th></th>
         </tr>
       </thead>
@@ -43,37 +43,37 @@
           <tr tabindex="0" (click)="open(r)" (keydown.enter)="open(r)">
             <td>
               <b>{{ r.patient.name }}</b><br />
-              <small class="muted">{{ age(r.patient.birthDate) }} anos</small>
+              <small class="muted">{{ t('common.years', { n: age(r.patient.birthDate) }) }}</small>
             </td>
             <td>{{ conditions(r.latest) }}</td>
-            @if (r.latest && r.risk) {
+            @if (r.latest) {
               <td>{{ r.latest.systolicPressure }}/{{ r.latest.diastolicPressure }}</td>
               <td>{{ r.latest.glucoseMgDl }} mg/dL</td>
-              <td><app-risk-badge [level]="r.risk.level" /></td>
-              <td>{{ referralShort[r.risk.level] }}</td>
-              <td>{{ formatDateTime(r.latest.triagedAt) }}</td>
+              <td><app-risk-badge [level]="r.latest.riskLevel" /></td>
+              <td class="referral-cell">{{ i18n.referralLabel(r.latest.referral) }}</td>
+              <td>{{ i18n.dateTime(r.latest.triagedAt) }}</td>
             } @else {
               <td>–</td>
               <td>–</td>
-              <td><span class="muted">Sem triagem</span></td>
+              <td><span class="muted">{{ t('list.noTriage') }}</span></td>
               <td>–</td>
               <td>–</td>
             }
             <td class="right">
               <a class="btn small" [routerLink]="['/assessment', r.patient.id]" (click)="$event.stopPropagation()">
-                Avaliar
+                {{ t('list.assess') }}
               </a>
             </td>
           </tr>
         } @empty {
           <tr class="empty">
             <td colspan="8">
-              {{ loading() ? 'Carregando…' : all().length ? 'Nenhum paciente com esses filtros.' : 'Nenhum paciente cadastrado ainda.' }}
+              {{ loading() ? t('common.loading') : all().length ? t('list.noMatch') : t('list.empty') }}
             </td>
           </tr>
         }
       </tbody>
     </table>
   </div>
-  <p class="muted">Clique em um paciente para ver o histórico de triagens.</p>
+  <p class="muted">{{ t('list.hint') }}</p>
 </section>

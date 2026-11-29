@@ -45,58 +45,82 @@ src/app/
     auth.guard.ts          protege as páginas que exigem login
     patient.service.ts     /api/v1/patients
     triage.service.ts      triagens
-    risk.service.ts        DADOS SIMULADOS: classificação de risco, painel e lista com risco
-    api-error.ts           lê os erros ProblemDetail da API (inclusive erros por campo)
+    dashboard.service.ts   resumo do dia (/dashboard/summary) e pacientes com a última triagem
+    api-error.ts           lê os erros por campo (400) da API
+    i18n/                  idiomas: en.ts (textos em inglês), pt.ts (português), i18n.service.ts
   layout/shell.*           cabeçalho com navegação e menu do médico
   pages/
     login, register        entrar e criar conta de médico
-    home                   painel: indicadores, PA e glicemia médias, estratificação e fila de prioridade
+    home                   painel do dia: triados hoje e contagem por nível (cartões e gráficos) e fila de prioridade
     patient-list           pacientes em ordem de prioridade, com filtro por nome e nível de risco
     assessment             aba "Avaliação de risco": escolher o paciente
     patient-form           cadastro e edição de paciente
     patient-detail         dados do paciente, gráfico de evolução e histórico de triagens
-    triage-form            formulário de triagem com prévia do risco ao vivo
+    triage-form            formulário de triagem (a classificação é feita pelo servidor ao salvar)
     triage-result          nível de risco, motivos e encaminhamento sugerido
-  shared/                  badge de risco, logo, cores dos gráficos e funções de data
+  shared/                  badge de risco, botão EN | PT, logo, cores dos gráficos e datas
 ```
 
 ## Fluxo
 
-Login → Painel → Avaliação de risco (escolher ou cadastrar o paciente) → formulário de triagem,
-com a prévia do risco ao lado → Resultado com a classificação e o encaminhamento → Histórico do
-paciente.
+Login → Painel → Avaliação de risco (escolher ou cadastrar o paciente) → formulário de triagem →
+Resultado com a classificação, a justificativa e o encaminhamento → Histórico do paciente.
 
 Rotas: `/home`, `/patients`, `/patients/new`, `/patients/:id`, `/patients/:id/edit`,
 `/assessment`, `/assessment/:id` (triagem do paciente) e `/triages/:id` (resultado).
 
-## Dados simulados
+## Idiomas (i18n)
 
-A classificação de risco e o resumo da home ainda não existem no backend. Enquanto isso, ficam em
-um único arquivo, `src/app/core/risk.service.ts`:
+O site **abre sempre em inglês**. O botão **EN | PT**, no cabeçalho e nas telas de login e
+cadastro, troca para português, e a escolha fica guardada enquanto a aba estiver aberta.
 
-- `assess(triage)` classifica a triagem no navegador, com regras adaptadas do protótipo
-  (`riskEngine.js`): sinais de crise geram Critical; nos outros casos, a soma de pontos decide
-  entre Low, Moderate e High. As regras são didáticas e não são um protocolo clínico validado;
-- `preview()` dá a prévia ao vivo enquanto o médico preenche a triagem;
-- `getPatientRisks()` e `getDashboard()` leem os pacientes e as triagens **reais** da API e
-  aplicam a classificação simulada por cima (última triagem de cada paciente). Para isso fazem
-  uma chamada por paciente, o que serve para a demonstração, mas o backend deve entregar isso em
-  uma chamada só.
+Nenhum texto fica escrito direto nas telas: elas usam chaves, como `{{ t('nav.home') }}`, e os
+textos ficam em `src/app/core/i18n/en.ts` e `src/app/core/i18n/pt.ts`. Para mudar um texto,
+basta editar esses arquivos. Para criar um texto novo, adicione a chave nos dois: se faltar em
+um deles, o TypeScript acusa erro. As datas também seguem o idioma (11/29/2026 em inglês,
+29/11/2026 em português).
 
-Quando o backend entregar esses endpoints, basta trocar o corpo desses dois métodos por chamadas
-HTTP. Nenhum componente precisa mudar.
+Os motivos da classificação (`riskReasons`) vêm do backend em inglês e aparecem como chegam,
+nos dois idiomas.
 
-## Pendências com o backend
+## Classificação de risco
 
-1. **Classificação de risco por triagem**: nível (Low, Moderate, High, Critical), pontuação,
-   motivos e encaminhamento sugerido. O front espera `{ level, score, reasons[], referral }`.
-2. **Resumo da home**: total de triados hoje e contagem por nível. O front espera
-   `{ triagedToday, counts: { Low, Moderate, High, Critical } }`. Idealmente também a lista de
-   pacientes com o risco da última triagem (hoje o front monta isso com uma chamada por paciente).
-3. **Push da triagem e do `birthDate`**: na branch `main` do GitHub, o paciente ainda não tem
-   `birthDate` e não existem os endpoints de triagem descritos no contrato. O front já usa o
-   contrato completo.
-4. **CORS no deploy**: quando o front estiver na Vercel, a URL dele precisa entrar na variável
+A classificação é calculada **pelo servidor** quando a triagem é criada. O front só exibe os
+campos `riskLevel`, `riskScore`, `riskReasons` e `referral` de cada triagem, sem mudar os valores
+recebidos. Os rótulos ficam nos arquivos de idioma (chaves `risk.*` e `referral.*`):
+
+| Valor da API | Inglês | Português | Cor |
+| --- | --- | --- | --- |
+| `LOW` | Low risk | Baixo risco | verde |
+| `MODERATE` | Moderate risk | Risco moderado | amarelo |
+| `HIGH` | High risk | Alto risco | laranja |
+| `CRITICAL` | Critical | Crítico | vermelho |
+
+| Valor da API | Português |
+| --- | --- |
+| `PRIMARY_CARE_ROUTINE` | Acompanhamento de rotina na UBS |
+| `PRIMARY_CARE_PRIORITY` | Consulta prioritária na UBS |
+| `SPECIALIST_VIA_REGULATION` | Encaminhar ao especialista pela Central de Regulação |
+| `EMERGENCY_CARE` | Atendimento imediato no Pronto Atendimento / Hospital Geral |
+
+Triagens criadas antes do motor de risco vêm com esses campos vazios: elas aparecem como
+"Not classified" / "Sem classificação", em cinza, sem quebrar a tela. O painel usa somente `GET /api/v1/dashboard/summary`.
+Não há mais dados simulados no front.
+
+## Pedidos ao backend
+
+1. **Pacientes com a última triagem em uma chamada.** A lista de pacientes e a fila de prioridade
+   do painel precisam da última triagem de cada paciente. Hoje o front faz uma chamada por paciente
+   (`GET /patients/{id}/triages`). Sugestão: um endpoint que devolva cada paciente com a última
+   triagem (ou com `riskLevel` e `triagedAt` da última).
+2. **Série histórica para o painel (opcional).** Não existe endpoint de série histórica nem de
+   totais por semana, então o painel mostra só o dia. Se o grupo quiser gráficos de evolução
+   (por exemplo, triagens por nível nos últimos 7 dias ou PA média por mês), é preciso um endpoint
+   para isso.
+3. **Motivos em português (opcional).** `riskReasons` vem só em inglês. Para que fique em português
+   quando o botão PT estiver ativo, o backend poderia devolver também um código por motivo
+   (por exemplo `STAGE_1_HYPERTENSION`), que o front traduziria.
+4. **CORS no deploy:** quando o front estiver na Vercel, a URL dele precisa entrar na variável
    `CORS_ORIGINS` do backend.
 
 ## Deploy na Vercel

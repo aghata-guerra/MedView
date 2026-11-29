@@ -1,70 +1,70 @@
 <div class="grid gform">
 <section class="panel">
-  <h2>Nova avaliação de risco</h2>
+  <h2>{{ t('tform.title') }}</h2>
   @if (patient(); as p) {
     <p class="muted">
-      <b class="ink">{{ p.name }}</b> · {{ age(p.birthDate) }} anos ·
-      <a [routerLink]="['/patients', p.id]">ver histórico</a>
+      <b class="ink">{{ p.name }}</b> · {{ t('common.years', { n: age(p.birthDate) }) }} ·
+      <a [routerLink]="['/patients', p.id]">{{ t('tform.viewHistory') }}</a>
     </p>
   }
 
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <fieldset>
-      <legend>Pressão arterial (mmHg)</legend>
+      <legend>{{ t('tform.bp') }}</legend>
       <div class="fields two">
         <div class="f">
-          <label for="systolicPressure">Sistólica (50 a 300)</label>
+          <label for="systolicPressure">{{ t('tform.systolic') }}</label>
           <input id="systolicPressure" type="number" inputmode="numeric" formControlName="systolicPressure" placeholder="120" />
-          @if (invalid('systolicPressure')) { <small class="field-error">Informe um valor entre 50 e 300.</small> }
+          @if (invalid('systolicPressure')) { <small class="field-error">{{ t('tform.sysRange') }}</small> }
           @if (errors()['systolicPressure']) { <small class="field-error">{{ errors()['systolicPressure'] }}</small> }
         </div>
         <div class="f">
-          <label for="diastolicPressure">Diastólica (30 a 200)</label>
+          <label for="diastolicPressure">{{ t('tform.diastolic') }}</label>
           <input id="diastolicPressure" type="number" inputmode="numeric" formControlName="diastolicPressure" placeholder="80" />
-          @if (invalid('diastolicPressure')) { <small class="field-error">Informe um valor entre 30 e 200.</small> }
+          @if (invalid('diastolicPressure')) { <small class="field-error">{{ t('tform.diaRange') }}</small> }
           @if (errors()['diastolicPressure']) { <small class="field-error">{{ errors()['diastolicPressure'] }}</small> }
         </div>
       </div>
       @if (form.hasError('systolicNotAbove') && form.get('diastolicPressure')?.touched) {
-        <small class="field-error">A sistólica deve ser maior que a diastólica.</small>
+        <small class="field-error">{{ t('tform.sysAboveDia') }}</small>
       }
     </fieldset>
 
     <fieldset>
-      <legend>Glicemia</legend>
+      <legend>{{ t('tform.glucose') }}</legend>
       <div class="fields two">
         <div class="f">
-          <label for="glucoseMgDl">Glicemia em mg/dL (20 a 1000)</label>
+          <label for="glucoseMgDl">{{ t('tform.glucoseLabel') }}</label>
           <input id="glucoseMgDl" type="number" inputmode="numeric" formControlName="glucoseMgDl" placeholder="95" />
-          @if (invalid('glucoseMgDl')) { <small class="field-error">Informe um valor entre 20 e 1000.</small> }
+          @if (invalid('glucoseMgDl')) { <small class="field-error">{{ t('tform.glucoseRange') }}</small> }
           @if (errors()['glucoseMgDl']) { <small class="field-error">{{ errors()['glucoseMgDl'] }}</small> }
         </div>
         <div class="f">
-          <span class="label" id="fastingLabel">O paciente está em jejum?</span>
+          <span class="label" id="fastingLabel">{{ t('tform.fastingQuestion') }}</span>
           <div class="checks" role="radiogroup" aria-labelledby="fastingLabel">
-            <label><input type="radio" formControlName="fasting" [value]="true" /> Sim</label>
-            <label><input type="radio" formControlName="fasting" [value]="false" /> Não</label>
+            <label><input type="radio" formControlName="fasting" [value]="true" /> {{ t('common.yes') }}</label>
+            <label><input type="radio" formControlName="fasting" [value]="false" /> {{ t('common.no') }}</label>
           </div>
-          @if (invalid('fasting')) { <small class="field-error">Informe se a glicemia foi em jejum.</small> }
+          @if (invalid('fasting')) { <small class="field-error">{{ t('tform.fastingRequired') }}</small> }
           @if (errors()['fasting']) { <small class="field-error">{{ errors()['fasting'] }}</small> }
         </div>
       </div>
     </fieldset>
 
     <fieldset>
-      <legend>Comorbidades</legend>
+      <legend>{{ t('tform.comorbidities') }}</legend>
       <div class="checks">
         @for (c of comorbidities; track c[0]) {
-          <label><input type="checkbox" [formControlName]="c[0]" /> {{ c[1] }}</label>
+          <label><input type="checkbox" [formControlName]="c[0]" /> {{ t(c[1]) }}</label>
         }
       </div>
     </fieldset>
 
     <fieldset>
-      <legend>Observações (opcional)</legend>
+      <legend>{{ t('tform.notes') }}</legend>
       <div class="f">
         <textarea id="notes" formControlName="notes" rows="3" maxlength="500"
-          placeholder="Ex.: sintomas relatados, medicamentos em uso"></textarea>
+          [placeholder]="t('tform.notesPlaceholder')"></textarea>
         <small class="muted">{{ form.controls.notes.value?.length ?? 0 }}/500</small>
         @if (errors()['notes']) { <small class="field-error">{{ errors()['notes'] }}</small> }
       </div>
@@ -73,38 +73,24 @@
     <p class="form-error" role="alert">{{ error() }}</p>
     <div class="btns">
       <button class="btn" type="submit" [disabled]="saving()">
-        {{ saving() ? 'Classificando…' : 'Salvar e classificar risco' }}
+        {{ saving() ? t('tform.submitting') : t('tform.submit') }}
       </button>
-      <a class="btn ghost" [routerLink]="['/patients', id()]">Cancelar</a>
+      <a class="btn ghost" [routerLink]="['/patients', id()]">{{ t('common.cancel') }}</a>
     </div>
   </form>
 </section>
 
-<section class="panel result-side" aria-live="polite">
-  @if (preview(); as r) {
-    <div class="result-head">
-      <h2>Prévia do risco</h2>
-      <app-risk-badge [level]="r.level" />
-    </div>
-    <p class="muted">Pontuação {{ r.score }}. Atualiza enquanto você preenche.</p>
-    <div class="alert" [class]="'alert-' + r.level.toLowerCase()">
-      <b>Encaminhamento sugerido</b>
-      {{ r.referral }}
-    </div>
-    <h3>Por que este nível</h3>
-    <ul class="why">
-      @for (reason of r.reasons; track reason) {
-        <li>{{ reason }}</li>
-      }
-    </ul>
-    <p class="note">Salve a triagem para registrar o resultado no histórico do paciente.</p>
-  } @else {
-    <h2>Resultado</h2>
-    <p class="muted">
-      Informe a pressão arterial, a glicemia e se o paciente está em jejum para ver o nível de
-      risco e o encaminhamento sugerido.
-    </p>
-  }
-  <p class="note">Apoio à decisão: a conduta final é sempre do médico.</p>
+<section class="panel result-side">
+  <h2>{{ t('tform.howTitle') }}</h2>
+  <p class="muted">{{ t('tform.howText') }}</p>
+  <div class="list">
+    @for (level of levels; track level) {
+      <div class="row static">
+        <app-risk-badge [level]="level" />
+        <small class="grow">{{ i18n.referralLabel(levelReferral[level]) }}</small>
+      </div>
+    }
+  </div>
+  <p class="note">{{ t('common.supportNote') }}</p>
 </section>
 </div>

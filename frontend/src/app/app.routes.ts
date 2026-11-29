@@ -11,10 +11,11 @@ import { TriageForm } from './pages/triage-form/triage-form';
 import { TriageResult } from './pages/triage-result/triage-result';
 import { Assessment } from './pages/assessment/assessment';
 
+// Titles are translation keys (see core/i18n/en.ts), shown in the current language.
 export const routes: Routes = [
   // Public pages
-  { path: 'login', component: Login, canActivate: [guestGuard], title: 'MedView – Entrar' },
-  { path: 'register', component: Register, canActivate: [guestGuard], title: 'MedView – Criar conta' },
+  { path: 'login', component: Login, canActivate: [guestGuard], title: 'title.login' },
+  { path: 'register', component: Register, canActivate: [guestGuard], title: 'title.register' },
 
   // Pages that require a logged-in doctor, all inside the layout with the header
   {
@@ -23,14 +24,14 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'home' },
-      { path: 'home', component: Home, title: 'MedView – Painel' },
-      { path: 'patients', component: PatientList, title: 'MedView – Pacientes' },
-      { path: 'patients/new', component: PatientForm, title: 'MedView – Novo paciente' },
-      { path: 'patients/:id', component: PatientDetail, title: 'MedView – Histórico do paciente' },
-      { path: 'patients/:id/edit', component: PatientForm, title: 'MedView – Editar paciente' },
-      { path: 'assessment/:id', component: TriageForm, title: 'MedView – Nova avaliação' },
-      { path: 'assessment', component: Assessment, title: 'MedView – Avaliação de risco' },
-      { path: 'triages/:id', component: TriageResult, title: 'MedView – Resultado da triagem' },
+      { path: 'home', component: Home, title: 'title.home' },
+      { path: 'patients', component: PatientList, title: 'title.patients' },
+      { path: 'patients/new', component: PatientForm, title: 'title.patientNew' },
+      { path: 'patients/:id', component: PatientDetail, title: 'title.patientDetail' },
+      { path: 'patients/:id/edit', component: PatientForm, title: 'title.patientEdit' },
+      { path: 'assessment/:id', component: TriageForm, title: 'title.assessmentForm' },
+      { path: 'assessment', component: Assessment, title: 'title.assessment' },
+      { path: 'triages/:id', component: TriageResult, title: 'title.result' },
     ],
   },
 
