@@ -68,6 +68,7 @@ the default is `http://localhost:4200`. When the front end is deployed, add its 
 | POST   | `/api/v1/patients/{patientId}/triages` | 201 + `Location` header and body | 400, 404, 422 |
 | GET    | `/api/v1/patients/{patientId}/triages` | 200 + history, most recent first | 404 |
 | GET    | `/api/v1/triages/{id}`              | 200     | 404      |
+| GET    | `/api/v1/addresses/cep/{cep}`       | 200 + address (calls the external ViaCEP API) | 400, 404, 502 |
 
 The patient and triage endpoints also answer **401** when the token is missing or invalid.
 
@@ -114,6 +115,12 @@ For presentations, start the API with the `demo` profile. On an empty database i
 ```
 
 It does nothing if the demo doctor already exists. Without the profile nothing is created.
+## External API (ViaCEP)
+
+`GET /api/v1/addresses/cep/{cep}` calls the public **ViaCEP** API (https://viacep.com.br) and returns
+`{cep, street, neighborhood, city, state}`, so the patient form can fill the address from the CEP.
+The call has timeouts (3 s to connect, 5 s to read); if ViaCEP is down the API answers **502** instead of hanging.
+The URL can be changed with `VIACEP_URL`. The tests replace the external API with a mock server (no internet needed).
 
 ## Database
 

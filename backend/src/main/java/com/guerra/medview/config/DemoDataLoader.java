@@ -59,7 +59,7 @@ public class DemoDataLoader implements CommandLineRunner {
         triage(doctor, "Clau Claudia Claudiane Claudete", LocalDate.of(1985, 2, 10), 135, 85, 108, true, false, false, false, false, true);   // MODERATE
         triage(doctor, "Raul Doismil e Um", LocalDate.of(1978, 11, 30), 128, 82, 118, true, false, false, false, false, false);  // MODERATE
         triage(doctor, "Eli Kazer", LocalDate.of(1995, 8, 8), 118, 76, 90, true, false, false, false, false, false);     // LOW
-        triage(doctor, "Jhorsh Junior", LocalDate.of(2000, 1, 25), 112, 72, 85, true, false, false, false, false, false);      // LOW
+        triage(doctor, "Jhorsh Junior", LocalDate.of(2000, 2, 20), 112, 72, 85, true, false, false, false, false, false);      // LOW
         triage(doctor, "João das Neves", LocalDate.of(1990, 10, 10), 124, 79, 95, false, false, false, false, false, false);     // LOW
     }
 
