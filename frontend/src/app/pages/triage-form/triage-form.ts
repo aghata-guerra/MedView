@@ -16,6 +16,9 @@ import { Patient, Referral, RiskLevel, TriageRequest } from '../../core/models';
 import { ageFrom } from '../../shared/format';
 import { RISK_LEVELS, RiskBadge } from '../../shared/risk-badge';
 
+/** The API fields are integers; without this, 120.5 would be silently cut to 120. */
+const wholeNumber = Validators.pattern(/^\d+$/);
+
 /** Same rule as the backend: systolic must be greater than diastolic. */
 function systolicAboveDiastolic(group: AbstractControl): ValidationErrors | null {
   const sys = group.get('systolicPressure')?.value;
@@ -56,9 +59,9 @@ export class TriageForm implements OnInit {
   // Limits follow the API: systolic 50–300, diastolic 30–200, glucose 20–1000, notes up to 500.
   readonly form = inject(FormBuilder).group(
     {
-      systolicPressure: [null as number | null, [Validators.required, Validators.min(50), Validators.max(300)]],
-      diastolicPressure: [null as number | null, [Validators.required, Validators.min(30), Validators.max(200)]],
-      glucoseMgDl: [null as number | null, [Validators.required, Validators.min(20), Validators.max(1000)]],
+      systolicPressure: [null as number | null, [Validators.required, Validators.min(50), Validators.max(300), wholeNumber]],
+      diastolicPressure: [null as number | null, [Validators.required, Validators.min(30), Validators.max(200), wholeNumber]],
+      glucoseMgDl: [null as number | null, [Validators.required, Validators.min(20), Validators.max(1000), wholeNumber]],
       fasting: [null as boolean | null, Validators.required],
       diabetes: [false],
       hypertension: [false],

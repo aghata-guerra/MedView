@@ -56,6 +56,15 @@ export interface Patient {
   address: Address;
 }
 
+// ---------- Address lookup (/api/v1/addresses/cep/{cep}) ----------
+export interface AddressLookup {
+  cep: string; // digits only
+  street: string; // may be empty (city-wide CEP)
+  neighborhood: string; // not part of the patient address in the API
+  city: string;
+  state: string;
+}
+
 // ---------- Triages ----------
 export interface TriageRequest {
   systolicPressure: number;

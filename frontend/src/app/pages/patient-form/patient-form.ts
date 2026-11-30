@@ -1,9 +1,15 @@
-import { Component, OnInit, inject, input, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, DestroyRef, OnInit, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { Subject, catchError, map, of, startWith, switchMap } from 'rxjs';
+import { AddressService } from '../../core/address.service';
 import { PatientService } from '../../core/patient.service';
 import { fieldErrors } from '../../core/api-error';
 import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslationKey } from '../../core/i18n/en';
+import { AddressLookup } from '../../core/models';
 import { todayIso } from '../../shared/format';
 
 /** Used for both routes: /patients/new (create) and /patients/:id/edit (update). */
@@ -15,6 +21,8 @@ import { todayIso } from '../../shared/format';
 export class PatientForm implements OnInit {
   private readonly patientService = inject(PatientService);
   private readonly router = inject(Router);
+  private readonly addressService = inject(AddressService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
   readonly t = this.i18n.t;
 
@@ -34,6 +42,63 @@ export class PatientForm implements OnInit {
   readonly error = signal('');
   readonly errors = signal<Record<string, string>>({});
   readonly saving = signal(false);
+
+  /** CEP is only a helper to fill the address: it is not part of the patient sent to the API. */
+  readonly cep = new FormControl('', { nonNullable: true });
+  /** Message under the CEP field, as a translation key so it follows the EN | PT switch. */
+  readonly cepMessage = signal<{ key: TranslationKey; isError: boolean } | null>(null);
+  /** Emits the 8 digits to look up, or null to cancel a lookup that is no longer wanted. */
+  private readonly cepLookup = new Subject<string | null>();
+  private filledStreet = '';
+
+  constructor() {
+    // switchMap: only the answer for the last CEP typed is used.
+    this.cepLookup
+      .pipe(
+        switchMap((cep) => {
+          if (!cep) return of(null);
+          return this.addressService.findByCep(cep).pipe(
+            map((address) => ({ address })),
+            catchError((error: HttpErrorResponse) => of({ error })),
+            startWith({ searching: true as const }),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((result) => {
+        if (!result) this.cepMessage.set(null);
+        else if ('searching' in result) this.cepMessage.set({ key: 'cep.searching', isError: false });
+        else if ('address' in result) this.fillAddress(result.address);
+        else this.cepMessage.set({ key: cepErrorKey(result.error.status), isError: true });
+      });
+  }
+
+  /** Searches as soon as the CEP has 8 digits (with or without the dash). */
+  onCepInput(): void {
+    const digits = this.cep.value.replace(/\D/g, '');
+    this.cepLookup.next(digits.length === 8 ? digits : null);
+  }
+
+  /** Leaving the field (or pressing Enter) with an incomplete CEP shows the "invalid" message. */
+  checkCep(): void {
+    const value = this.cep.value.trim();
+    if (value && value.replace(/\D/g, '').length !== 8) {
+      this.cepMessage.set({ key: 'cep.invalid', isError: true });
+    }
+  }
+
+  private fillAddress(found: AddressLookup): void {
+    const { street, city, state } = this.form.controls.address.controls;
+    if (found.street) {
+      street.setValue(found.street);
+    } else if (street.value === this.filledStreet) {
+      street.setValue(''); // do not keep the street of the previous CEP
+    }
+    this.filledStreet = found.street;
+    city.setValue(found.city);
+    state.setValue(found.state);
+    this.cepMessage.set({ key: found.street ? 'cep.found' : 'cep.foundNoStreet', isError: false });
+  }
 
   get isEdit(): boolean {
     return !!this.id();
@@ -89,4 +154,13 @@ export class PatientForm implements OnInit {
       });
     }
   }
+}
+
+/** Friendly message for each error of the CEP endpoint. */
+function cepErrorKey(status: number): TranslationKey {
+  if (status === 400) return 'cep.invalid';
+  if (status === 404) return 'cep.notFound';
+  if (status === 502) return 'cep.unavailable';
+  if (status === 0) return 'error.offline';
+  return 'cep.failed';
 }

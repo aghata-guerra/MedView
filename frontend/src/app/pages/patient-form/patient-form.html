@@ -24,6 +24,24 @@
     <fieldset formGroupName="address">
       <legend>{{ t('pform.address') }}</legend>
       <div class="f">
+        <label for="cep">{{ t('cep.label') }}</label>
+        <input
+          id="cep"
+          [formControl]="cep"
+          inputmode="numeric"
+          maxlength="9"
+          placeholder="00000-000"
+          autocomplete="off"
+          aria-describedby="cepMessage"
+          (input)="onCepInput()"
+          (blur)="checkCep()"
+          (keydown.enter)="$event.preventDefault(); checkCep()"
+        />
+        <small id="cepMessage" aria-live="polite" [class]="cepMessage()?.isError ? 'field-error' : 'muted'">
+          @if (cepMessage(); as message) { {{ t(message.key) }} }
+        </small>
+      </div>
+      <div class="f">
         <label for="street">{{ t('pform.street') }}</label>
         <input id="street" formControlName="street" />
         @if (invalid('address.street')) { <small class="field-error">{{ t('pform.streetRequired') }}</small> }

@@ -28,7 +28,10 @@ export class Assessment {
   readonly patients = toSignal(
     toObservable(this.search).pipe(
       debounceTime(300),
-      tap(() => this.loading.set(true)),
+      tap(() => {
+        this.loading.set(true);
+        this.error.set(''); // a new search clears the previous error
+      }),
       switchMap((name) =>
         this.patientService.search(name).pipe(
           catchError((err) => {
