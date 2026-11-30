@@ -1,0 +1,45 @@
+<div class="app">
+  <header class="app-header">
+    <a routerLink="/home" [attr.aria-label]="t('shell.homeAria')"><app-logo /></a>
+
+    <nav [attr.aria-label]="t('shell.navAria')">
+      <a routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page">{{ t('nav.home') }}</a>
+      <a routerLink="/patients" routerLinkActive="active" ariaCurrentWhenActive="page">{{ t('nav.patients') }}</a>
+      <a routerLink="/assessment" routerLinkActive="active" ariaCurrentWhenActive="page">{{ t('nav.assessment') }}</a>
+    </nav>
+
+    <app-lang-switch />
+
+    <div class="who-header">
+      <b>{{ doctor()?.name }}</b>
+      <span>{{ t('shell.role') }}</span>
+    </div>
+
+    <div class="user-menu">
+      <button
+        class="avatar"
+        type="button"
+        aria-haspopup="true"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="userPanel"
+        [attr.aria-label]="t('shell.menuAria')"
+        (click)="toggleMenu()"
+      >
+        {{ initials() }}
+      </button>
+      @if (menuOpen()) {
+        <div class="user-panel" id="userPanel">
+          <div class="who">
+            <b>{{ doctor()?.name }}</b>
+            <span>{{ doctor()?.email }}</span>
+          </div>
+          <button type="button" class="logout" (click)="logout()">{{ t('shell.logout') }}</button>
+        </div>
+      }
+    </div>
+  </header>
+
+  <main>
+    <router-outlet />
+  </main>
+</div>

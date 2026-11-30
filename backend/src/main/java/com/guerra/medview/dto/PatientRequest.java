@@ -15,6 +15,10 @@ public record PatientRequest(
         @Schema(example = "1980-05-20", description = "Format yyyy-MM-dd")
         @NotNull @Past LocalDate birthDate,
 
-        @Valid @NotNull AddressRequest address
+        @Valid @NotNull AddressRequest address,
+
+        @Schema(example = "false", description = "Was the patient transferred from another hospital? "
+                + "Omitted means false")
+        boolean transferredFromAnotherHospital
 ) {
 }
