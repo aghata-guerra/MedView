@@ -112,6 +112,19 @@ class PatientApiTest {
     }
 
     @Test
+    void transferFlagIsSavedAndDefaultsToFalse() throws Exception {
+        String base = "{\"name\":\"Transfer\",\"birthDate\":\"1970-01-01\",\"address\":{\"street\":\"Rua A\",\"city\":\"Recife\",\"state\":\"PE\"}";
+        mockMvc.perform(post("/api/v1/patients").with(jwt()).contentType(MediaType.APPLICATION_JSON).content(base + "}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.transferredFromAnotherHospital").value(false));
+
+        mockMvc.perform(post("/api/v1/patients").with(jwt()).contentType(MediaType.APPLICATION_JSON)
+                        .content(base + ",\"transferredFromAnotherHospital\":true}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.transferredFromAnotherHospital").value(true));
+    }
+
+    @Test
     void fullCrudFlow() throws Exception {
         String body = mockMvc.perform(post("/api/v1/patients").with(jwt()).contentType(MediaType.APPLICATION_JSON).content(PATIENT_JSON))
                 .andExpect(status().isCreated())
