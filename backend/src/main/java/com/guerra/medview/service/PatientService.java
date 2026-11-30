@@ -79,5 +79,6 @@ public class PatientService {
         address.setCity(request.address().city());
         address.setState(request.address().state());
         patient.setAddress(address);
+        patient.setTransferredFromAnotherHospital(request.transferredFromAnotherHospital());
     }
 }

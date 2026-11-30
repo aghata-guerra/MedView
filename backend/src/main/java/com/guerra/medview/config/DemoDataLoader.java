@@ -67,7 +67,7 @@ public class DemoDataLoader implements CommandLineRunner {
                         boolean fasting, boolean diabetes, boolean hypertension, boolean cardiovascular,
                         boolean kidney, boolean obesity) {
         Patient patient = patientService.register(new PatientRequest(name, birthDate,
-                new AddressRequest("Rua Exemplo, 100", "Gravatá", "PE")));
+                new AddressRequest("Rua Exemplo, 100", "Gravatá", "PE"), false));
         triageService.register(patient.getId(), doctor.getId(), new TriageRequest(
                 systolic, diastolic, glucose, fasting, diabetes, hypertension, cardiovascular, kidney, obesity,
                 "Demo data"));

@@ -39,7 +39,7 @@ class PatientServiceTest {
     private PatientService patientService;
 
     private static PatientRequest request(String name, String city) {
-        return new PatientRequest(name, LocalDate.of(1980, 5, 20), new AddressRequest("Rua A", city, "PE"));
+        return new PatientRequest(name, LocalDate.of(1980, 5, 20), new AddressRequest("Rua A", city, "PE"), false);
     }
 
     @Test

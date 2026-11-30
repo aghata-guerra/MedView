@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.LocalDate;
 
@@ -26,6 +27,11 @@ public class Patient {
     /** Age is an aggravating risk factor, so the birth date is stored (age is computed from it). */
     @Column(name = "birth_date")
     private LocalDate birthDate;
+
+    /** Whether the patient arrived transferred from another hospital (helps avoid improper transfers). */
+    @Column(name = "transferred_from_another_hospital", nullable = false)
+    @ColumnDefault("false") // lets H2 add the column to a database that already has patients
+    private boolean transferredFromAnotherHospital;
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "address_id")
@@ -53,6 +59,14 @@ public class Patient {
 
     public void setBirthDate(LocalDate birthDate) {
         this.birthDate = birthDate;
+    }
+
+    public boolean isTransferredFromAnotherHospital() {
+        return transferredFromAnotherHospital;
+    }
+
+    public void setTransferredFromAnotherHospital(boolean transferredFromAnotherHospital) {
+        this.transferredFromAnotherHospital = transferredFromAnotherHospital;
     }
 
     public Address getAddress() {

@@ -78,7 +78,8 @@ Patient body (`birthDate` is required because age is a risk factor):
 {
   "name": "Maria Silva",
   "birthDate": "1980-05-20",
-  "address": { "street": "Rua da Aurora, 100", "city": "Recife", "state": "PE" }
+  "address": { "street": "Rua da Aurora, 100", "city": "Recife", "state": "PE" },
+  "transferredFromAnotherHospital": false
 }
 ```
 
