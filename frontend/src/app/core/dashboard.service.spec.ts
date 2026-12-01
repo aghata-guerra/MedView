@@ -2,7 +2,7 @@ import { byPriority } from './dashboard.service';
 import { PatientWithLatestTriage, RiskLevel, Triage } from './models';
 
 function item(name: string, level?: RiskLevel | null, score = 0): PatientWithLatestTriage {
-  const patient = { id: 1, name, birthDate: '1960-01-01', address: { street: '', city: '', state: '' } };
+  const patient = { id: 1, name, birthDate: '1960-01-01', address: { street: '', city: '', state: '' }, transferredFromAnotherHospital: false };
   if (level === undefined) return { patient, latest: null }; // never triaged
   const latest = { riskLevel: level, riskScore: level ? score : null } as Triage;
   return { patient, latest };

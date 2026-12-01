@@ -47,6 +47,9 @@ export const en = {
   'shell.menuAria': 'Doctor menu',
   'shell.logout': 'Sign out',
   'lang.aria': 'Language',
+  'theme.toggle': 'Dark theme',
+  'theme.toDark': 'Switch to dark theme',
+  'theme.toLight': 'Switch to light theme',
 
   // Browser tab titles
   'title.login': 'Sign in',
@@ -107,6 +110,12 @@ export const en = {
   'home.queueTitle': 'Priority queue',
   'home.queueEmpty': 'No patients with a classified triage yet.',
   'home.queueNote': 'Patients sorted by the risk level of their latest triage.',
+  'home.filterAria': 'Filter the patient list by risk level',
+  'home.filterHint': 'Click a slice to see who was triaged today with that level.',
+  'home.queueFiltered': '{level} today',
+  'home.showAll': 'Show all',
+  'home.filterEmpty': 'No patient has a latest triage from today with {level}.',
+  'home.filterNote': 'Patients whose latest triage was done today with this level. The chart counts triages, so its number can be higher if a patient was triaged more than once.',
 
   // Patient list
   'list.title': 'Patients',
@@ -121,16 +130,16 @@ export const en = {
   'list.thReferral': 'Referral',
   'list.thLastTriage': 'Last triage',
   'list.noTriage': 'No triage',
-  'list.assess': 'Assess',
   'list.noMatch': 'No patients match these filters.',
   'list.empty': 'No patients registered yet.',
   'list.hint': 'Click a patient to see their triage history.',
 
   // Assessment (choose patient)
   'assess.title': 'New risk assessment',
-  'assess.subtitle': 'Choose the patient to be assessed now.',
+  'assess.subtitle': 'Choose a patient to open their record.',
   'assess.noneFound': 'No patients found.',
   'assess.newPatient': 'New patient? Register',
+  'assess.open': 'Open record',
 
   // Patient form
   'pform.titleNew': 'Register patient',
@@ -158,11 +167,16 @@ export const en = {
   'pform.stateRequired': 'Enter the state.',
   'pform.saving': 'Saving…',
   'pform.saveChanges': 'Save changes',
-  'pform.createAndTriage': 'Register and start triage',
+  'pform.createAndTriage': 'Register patient',
+  'pform.origin': 'Origin',
+  'pform.transferred': 'Transferred from another hospital',
 
   // Patient detail
-  'detail.bornOn': 'born on {date}',
-  'detail.newAssessment': 'New assessment',
+  'detail.updateRecord': 'Update record',
+  'detail.age': 'Age',
+  'detail.birthDate': 'Date of birth',
+  'detail.address': 'Address',
+  'detail.transferred': 'Transferred from another hospital',
   'detail.edit': 'Edit',
   'detail.delete': 'Delete',
   'detail.evolution': 'Evolution',

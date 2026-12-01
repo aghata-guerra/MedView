@@ -45,7 +45,8 @@ export class Assessment {
     { initialValue: [] as Patient[] },
   );
 
+  /** Opens the patient's record; the triage starts from its "Update record" button. */
   choose(patient: Patient): void {
-    this.router.navigate(['/assessment', patient.id]);
+    this.router.navigate(['/patients', patient.id]);
   }
 }

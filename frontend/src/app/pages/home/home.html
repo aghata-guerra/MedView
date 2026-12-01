@@ -23,7 +23,7 @@
     @for (level of levels; track level) {
       <div class="kpi">
         <span><i class="dot" [style.background]="colorOf(level)"></i>{{ i18n.riskLabel(level) }}</span>
-        <b [style.color]="colorOf(level)">{{ count(level) }}</b>
+        <b [style.color]="'var(--risk-' + level.toLowerCase() + '-text)'">{{ count(level) }}</b>
         <small>{{ t('home.percentToday', { p: percent(level) }) }}</small>
       </div>
     }
@@ -38,19 +38,34 @@
             <div [style.flex]="seg.n" [style.background]="colorOf(seg.level)">{{ seg.n }}</div>
           }
         </div>
-        <div class="key">
+        <!-- Legend items are buttons too, so the filter also works with the keyboard -->
+        <div class="key" role="group" [attr.aria-label]="t('home.filterAria')">
           @for (level of levels; track level) {
-            <span><i [style.background]="colorOf(level)"></i>{{ i18n.riskLabel(level) }} ({{ count(level) }})</span>
+            <button
+              type="button"
+              class="key-btn"
+              [class.active]="selectedLevel() === level"
+              [attr.aria-pressed]="selectedLevel() === level"
+              aria-controls="queueList"
+              (click)="toggleLevel(level)"
+            >
+              <i [style.background]="colorOf(level)"></i>{{ i18n.riskLabel(level) }} ({{ count(level) }})
+            </button>
           }
         </div>
         <apx-chart
+          class="clickable-chart"
           [series]="donutSeries()"
-          [chart]="donutChart"
+          [chart]="donutChart()"
           [labels]="labels()"
           [colors]="colors"
           [legend]="{ show: false }"
+          [stroke]="donutStroke()"
+          [tooltip]="tooltip()"
+          [states]="{ active: { filter: { type: 'none' } } }"
           [plotOptions]="donutOptions()"
         />
+        <p class="muted">{{ t('home.filterHint') }}</p>
       } @else {
         <p class="muted">{{ t('home.noneToday') }}</p>
       }
@@ -61,12 +76,14 @@
       @if (s.triagedToday > 0) {
         <apx-chart
           [series]="barSeries()"
-          [chart]="barChart"
+          [chart]="barChart()"
           [colors]="colors"
           [xaxis]="barXaxis()"
           [plotOptions]="{ bar: { horizontal: true, distributed: true, borderRadius: 6, barHeight: '60%' } }"
           [legend]="{ show: false }"
-          [grid]="gridOptions"
+          [dataLabels]="barLabels"
+          [tooltip]="tooltip()"
+          [grid]="gridOptions()"
         />
       } @else {
         <p class="muted">{{ t('home.noneToday') }}</p>
@@ -78,11 +95,23 @@
 }
 
 <section class="panel" aria-labelledby="queueTitle">
-  <h2 id="queueTitle">{{ t('home.queueTitle') }}</h2>
+  <div class="page-head">
+    <h2 id="queueTitle">
+      @if (selectedLevel(); as level) {
+        {{ t('home.queueFiltered', { level: i18n.riskLabel(level) }) }}
+        <span class="muted">({{ queue()?.length ?? 0 }})</span>
+      } @else {
+        {{ t('home.queueTitle') }}
+      }
+    </h2>
+    @if (selectedLevel()) {
+      <button type="button" class="btn ghost small" (click)="showAll()">{{ t('home.showAll') }}</button>
+    }
+  </div>
   @if (queueError()) {
     <p class="notice error">{{ queueError() }}</p>
   }
-  <div class="list">
+  <div class="list" id="queueList" aria-live="polite">
     @for (item of queue() ?? []; track item.patient.id) {
       <button class="row" type="button" (click)="openPatient(item.patient.id)">
         <span class="ini small">{{ item.patient.name.charAt(0) }}</span>
@@ -93,10 +122,18 @@
         <app-risk-badge [level]="item.latest?.riskLevel" />
       </button>
     } @empty {
-      <p class="muted">{{ queue() === null ? t('common.loading') : t('home.queueEmpty') }}</p>
+      <p class="muted">
+        @if (queue() === null) {
+          {{ t('common.loading') }}
+        } @else if (selectedLevel(); as level) {
+          {{ t('home.filterEmpty', { level: i18n.riskLabel(level) }) }}
+        } @else {
+          {{ t('home.queueEmpty') }}
+        }
+      </p>
     }
   </div>
-  <p class="muted">{{ t('home.queueNote') }}</p>
+  <p class="muted">{{ selectedLevel() ? t('home.filterNote') : t('home.queueNote') }}</p>
 </section>
 
 <p class="note">{{ t('common.serverNote') }}</p>

@@ -2,7 +2,8 @@
  * MedView global styles — light theme, same look as the static prototype (styles.css).
  * All colors live in the variables below.
  */
-:root {
+// Light theme colors (default). Also used for printing.
+@mixin light-theme {
   --bg: #eef0f4;
   --card: #fff;
   --soft: #f5f6f9;
@@ -12,6 +13,40 @@
   --brand: #0a6cf2;
   --on-brand: #fff;
   --warn-bg: #fff4ec;
+  --shadow: rgba(0, 0, 0, 0.18);
+  /* Risk colors for TEXT (darker than the fills, at least 4.5:1 on white) */
+  --risk-low-text: #15803d;
+  --risk-moderate-text: #a16207;
+  --risk-high-text: #c2410c;
+  --risk-critical-text: #b91c1c;
+  --danger-text: #b91c1c;
+  color-scheme: light;
+}
+
+// Dark theme colors (same names, so every rule below works in both themes).
+// Text contrast on --card: --ink about 15:1, --mute about 6.5:1.
+@mixin dark-theme {
+  --bg: #0e1118;
+  --card: #171b25;
+  --soft: #1e2330;
+  --line: #2a3040;
+  --ink: #eef1f7;
+  --mute: #98a1b3;
+  --brand: #4d94ff;
+  --on-brand: #04122b;
+  --warn-bg: #2a1f17;
+  --shadow: rgba(0, 0, 0, 0.5);
+  /* Risk colors for TEXT (lighter than the fills, at least 4.5:1 on --card) */
+  --risk-low-text: #4ade80;
+  --risk-moderate-text: #facc15;
+  --risk-high-text: #fb923c;
+  --risk-critical-text: #f87171;
+  --danger-text: #f87171;
+  color-scheme: dark;
+}
+
+:root {
+  @include light-theme;
 
   /* Risk levels: green, yellow, orange, red (same values in shared/chart-theme.ts) */
   --risk-low: #16a34a;
@@ -19,8 +54,11 @@
   --risk-high: #ea580c;
   --risk-critical: #dc2626;
   --risk-none: #98a2b3;
+}
 
-  color-scheme: light;
+/* Set by ThemeService (core/theme.service.ts) */
+:root[data-theme='dark'] {
+  @include dark-theme;
 }
 
 * {
@@ -164,6 +202,38 @@ main > * > * + * {
   background: var(--soft);
 }
 
+/* Light / dark theme button */
+.theme-toggle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+}
+.theme-toggle:hover {
+  background: var(--line);
+}
+.theme-toggle svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.auth-top .theme-toggle {
+  background: var(--soft);
+}
+.auth-tools,
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* ---------- Doctor menu ---------- */
 .user-menu {
   position: relative;
@@ -201,7 +271,7 @@ main > * > * + * {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 18px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 12px 32px var(--shadow);
   padding: 16px;
   z-index: 30;
   display: flex;
@@ -321,11 +391,32 @@ main > * > * + * {
 }
 .key {
   display: flex;
-  gap: 14px;
+  gap: 6px;
   flex-wrap: wrap;
   margin-top: 10px;
   color: var(--mute);
   font-size: 12.5px;
+}
+.key-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--mute);
+  font-size: 12.5px;
+}
+.key-btn:hover {
+  background: var(--soft);
+}
+.key-btn.active {
+  background: var(--soft);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+/* Donut slices are clickable (they filter the patient list) */
+.clickable-chart .apexcharts-pie-area {
+  cursor: pointer;
 }
 .key i {
   display: inline-block;
@@ -449,7 +540,7 @@ main > * > * + * {
   color: var(--ink);
 }
 .btn.danger {
-  color: var(--risk-critical);
+  color: var(--danger-text);
 }
 .btn.small {
   padding: 6px 12px;
@@ -643,7 +734,7 @@ textarea {
 .field-error,
 .form-error {
   display: block;
-  color: var(--risk-critical);
+  color: var(--danger-text);
   font-size: 12.5px;
   margin-top: 4px;
 }
@@ -697,6 +788,13 @@ textarea {
 }
 .patient-id p {
   margin: 0;
+}
+
+/* Patient record: data list under the name */
+.patient-info {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 
 /* ---------- Triage result ---------- */
@@ -809,6 +907,11 @@ dl.data dd {
   }
 }
 @media print {
+  /* Printing is always light, whatever theme is on screen. */
+  :root,
+  :root[data-theme='dark'] {
+    @include light-theme;
+  }
   .app-header,
   .no-print {
     display: none !important;

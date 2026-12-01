@@ -83,6 +83,30 @@ um deles, o TypeScript acusa erro. As datas também seguem o idioma (11/29/2026 
 Os motivos da classificação (`riskReasons`) vêm do backend em inglês e aparecem como chegam,
 nos dois idiomas.
 
+## Tema claro / escuro
+
+O botão com o ícone de lua/sol, no cabeçalho e nas telas de login e cadastro, alterna entre o
+tema claro (padrão) e o escuro. A escolha fica salva no `localStorage` (`medview.theme`). As cores
+são as variáveis CSS do topo de `src/styles.scss`, uma vez para cada tema, e os gráficos usam os
+mesmos valores (`src/app/shared/chart-theme.ts`). A impressão sai sempre no tema claro.
+
+## Painel: filtro pela pizza
+
+Clicar numa fatia do gráfico de pizza (ou no nome do nível, logo acima dele) filtra a lista de
+baixo: aparecem todos os pacientes cuja **última triagem foi feita hoje** com aquele nível, sem o
+limite de 6. Clicar de novo ou em "Show all" remove o filtro. O gráfico conta **triagens**, então
+o número dele pode ser maior que o da lista, se um paciente foi triado mais de uma vez no dia.
+
+## Ficha do paciente
+
+Escolher um paciente, na aba Risk assessment ou na lista de pacientes, abre a ficha
+(`/patients/:id`): nome, idade, nascimento, endereço, se foi transferido de outro hospital e o
+histórico de triagens. O botão **Update record** abre uma nova triagem (`/assessment/:id`), e
+**Edit** edita o cadastro. Depois de cadastrar um paciente, o sistema também abre a ficha.
+
+O campo `transferredFromAnotherHospital` é enviado sempre, inclusive na edição: se faltasse, a API
+gravaria `false`.
+
 ## Classificação de risco
 
 A classificação é calculada **pelo servidor** quando a triagem é criada. O front só exibe os

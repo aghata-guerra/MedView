@@ -25,7 +25,7 @@
           <b>{{ p.name }}</b>
           <small>{{ t('common.years', { n: age(p.birthDate) }) }} · {{ p.address.city }}/{{ p.address.state }}</small>
         </span>
-        <span class="btn small">{{ t('list.assess') }}</span>
+        <span class="btn small">{{ t('assess.open') }}</span>
       </button>
     } @empty {
       <p class="muted">{{ loading() ? t('common.loading') : t('assess.noneFound') }}</p>
