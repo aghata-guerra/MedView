@@ -5,7 +5,11 @@
   <title>MedView</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0e1118">
+  <meta name="theme-color" content="#eef0f4">
+  <script>
+    // Applies the saved theme before the app loads, so a dark page does not flash white.
+    try { if (localStorage.getItem('medview.theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+  </script>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">

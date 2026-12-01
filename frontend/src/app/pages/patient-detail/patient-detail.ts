@@ -8,7 +8,8 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { Patient, Triage } from '../../core/models';
 import { RiskBadge } from '../../shared/risk-badge';
 import { ageFrom } from '../../shared/format';
-import { CHART_BASE, GRID, SERIES_COLORS } from '../../shared/chart-theme';
+import { chartTheme } from '../../shared/chart-theme';
+import { ThemeService } from '../../core/theme.service';
 
 /** Patient data and triage history (most recent first). */
 @Component({
@@ -20,6 +21,7 @@ export class PatientDetail implements OnInit {
   private readonly patientService = inject(PatientService);
   private readonly triageService = inject(TriageService);
   private readonly router = inject(Router);
+  private readonly themeService = inject(ThemeService);
   readonly i18n = inject(I18nService);
   readonly t = this.i18n.t;
 
@@ -87,7 +89,10 @@ export class PatientDetail implements OnInit {
   readonly chartCategories = computed(() =>
     this.chronological().map((t) => new Date(t.triagedAt).toLocaleDateString(this.i18n.locale())),
   );
-  readonly chart: ApexChart = { ...CHART_BASE, type: 'line', height: 280 };
-  readonly chartColors = SERIES_COLORS;
-  readonly gridOptions = GRID;
+  // Theme-dependent options (recomputed when light / dark changes)
+  private readonly theme = computed(() => chartTheme(this.themeService.theme()));
+  readonly chart = computed<ApexChart>(() => ({ ...this.theme().base, type: 'line', height: 280 }));
+  readonly chartColors = computed(() => this.theme().series);
+  readonly gridOptions = computed(() => this.theme().grid);
+  readonly tooltip = computed(() => this.theme().tooltip);
 }

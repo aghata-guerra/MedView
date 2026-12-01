@@ -47,6 +47,8 @@ export interface PatientRequest {
   name: string;
   birthDate: string; // yyyy-MM-dd
   address: Address;
+  /** Always sent, also when editing: if missing, the API saves it as false. */
+  transferredFromAnotherHospital: boolean;
 }
 
 export interface Patient {
@@ -54,6 +56,7 @@ export interface Patient {
   name: string;
   birthDate: string; // yyyy-MM-dd
   address: Address;
+  transferredFromAnotherHospital: boolean;
 }
 
 // ---------- Address lookup (/api/v1/addresses/cep/{cep}) ----------

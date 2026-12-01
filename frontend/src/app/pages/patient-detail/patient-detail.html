@@ -3,22 +3,29 @@
 }
 
 @if (patient(); as p) {
-  <section class="panel patient-card">
-    <div class="patient-id">
-      <span class="ini">{{ p.name.charAt(0) }}</span>
-      <div>
-        <h2 class="title">{{ p.name }}</h2>
-        <p class="muted">
-          {{ t('common.years', { n: age(p.birthDate) }) }} · {{ t('detail.bornOn', { date: i18n.date(p.birthDate) }) }} ·
-          {{ p.address.street }}, {{ p.address.city }}/{{ p.address.state }}
-        </p>
+  <section class="panel" aria-labelledby="patientName">
+    <div class="patient-card">
+      <div class="patient-id">
+        <span class="ini">{{ p.name.charAt(0) }}</span>
+        <h2 class="title" id="patientName">{{ p.name }}</h2>
+      </div>
+      <div class="btns no-print">
+        <a class="btn" [routerLink]="['/assessment', p.id]">{{ t('detail.updateRecord') }}</a>
+        <a class="btn ghost" [routerLink]="['/patients', p.id, 'edit']">{{ t('detail.edit') }}</a>
+        <button class="btn ghost danger" type="button" (click)="delete()">{{ t('detail.delete') }}</button>
       </div>
     </div>
-    <div class="btns">
-      <a class="btn" [routerLink]="['/assessment', p.id]">{{ t('detail.newAssessment') }}</a>
-      <a class="btn ghost" [routerLink]="['/patients', p.id, 'edit']">{{ t('detail.edit') }}</a>
-      <button class="btn ghost danger" type="button" (click)="delete()">{{ t('detail.delete') }}</button>
-    </div>
+
+    <dl class="data patient-info">
+      <dt>{{ t('detail.age') }}</dt>
+      <dd>{{ t('common.years', { n: age(p.birthDate) }) }}</dd>
+      <dt>{{ t('detail.birthDate') }}</dt>
+      <dd>{{ i18n.date(p.birthDate) }}</dd>
+      <dt>{{ t('detail.address') }}</dt>
+      <dd>{{ p.address.street }}, {{ p.address.city }}/{{ p.address.state }}</dd>
+      <dt>{{ t('detail.transferred') }}</dt>
+      <dd>{{ p.transferredFromAnotherHospital ? t('common.yes') : t('common.no') }}</dd>
+    </dl>
   </section>
 }
 
@@ -27,12 +34,13 @@
     <h2 id="evolutionTitle">{{ t('detail.evolution') }}</h2>
     <apx-chart
       [series]="chartSeries()"
-      [chart]="chart"
+      [chart]="chart()"
       [xaxis]="{ categories: chartCategories() }"
-      [colors]="chartColors"
+      [colors]="chartColors()"
+      [tooltip]="tooltip()"
       [stroke]="{ width: 3, curve: 'smooth' }"
       [markers]="{ size: 4 }"
-      [grid]="gridOptions"
+      [grid]="gridOptions()"
       [legend]="{ position: 'bottom' }"
     />
   </section>

@@ -63,6 +63,16 @@
       </div>
     </fieldset>
 
+    <fieldset>
+      <legend>{{ t('pform.origin') }}</legend>
+      <div class="checks">
+        <label>
+          <input type="checkbox" formControlName="transferredFromAnotherHospital" />
+          {{ t('pform.transferred') }}
+        </label>
+      </div>
+    </fieldset>
+
     <p class="form-error" role="alert">{{ error() }}</p>
     <div class="btns">
       <button class="btn" type="submit" [disabled]="saving()">
