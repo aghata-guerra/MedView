@@ -38,6 +38,8 @@ export class PatientForm implements OnInit {
       city: ['', Validators.required],
       state: ['', [Validators.required, Validators.maxLength(2)]],
     }),
+    // Part of the form value, so it is sent on create AND on edit (the API would reset it to false).
+    transferredFromAnotherHospital: [false],
   });
   readonly error = signal('');
   readonly errors = signal<Record<string, string>>({});
@@ -147,9 +149,9 @@ export class PatientForm implements OnInit {
         error: onError,
       });
     } else {
-      // After creating, go straight to the triage of the new patient.
+      // After creating, open the new patient's record.
       this.patientService.create(body).subscribe({
-        next: (patient) => this.router.navigate(['/assessment', patient.id]),
+        next: (patient) => this.router.navigate(['/patients', patient.id]),
         error: onError,
       });
     }

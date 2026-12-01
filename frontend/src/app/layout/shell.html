@@ -8,7 +8,10 @@
       <a routerLink="/assessment" routerLinkActive="active" ariaCurrentWhenActive="page">{{ t('nav.assessment') }}</a>
     </nav>
 
-    <app-lang-switch />
+    <div class="header-tools">
+      <app-lang-switch />
+      <app-theme-toggle />
+    </div>
 
     <div class="who-header">
       <b>{{ doctor()?.name }}</b>

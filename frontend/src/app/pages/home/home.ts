@@ -5,7 +5,9 @@ import { DashboardService } from '../../core/dashboard.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { DashboardSummary, PatientWithLatestTriage, RiskLevel } from '../../core/models';
 import { RISK_LEVELS, RiskBadge } from '../../shared/risk-badge';
-import { CHART_BASE, GRID, RISK_COLOR } from '../../shared/chart-theme';
+import { RISK_COLOR, chartTheme } from '../../shared/chart-theme';
+import { ThemeService } from '../../core/theme.service';
+import { todayIso } from '../../shared/format';
 
 /** Count of today's triages for one level, read from the summary. */
 function countOf(summary: DashboardSummary, level: RiskLevel): number {
@@ -18,6 +20,24 @@ function countOf(summary: DashboardSummary, level: RiskLevel): number {
   return counts[level];
 }
 
+/** How many patients the priority queue shows when no level is selected. */
+const QUEUE_SIZE = 6;
+
+/**
+ * Patients shown in the priority queue (the list is already sorted, most severe first).
+ * - no level selected: the first patients with a classified latest triage;
+ * - a level selected (click on the donut): everyone whose latest triage was done
+ *   today (`date`, yyyy-MM-dd) with that level, with no limit.
+ */
+export function queueFor(
+  list: PatientWithLatestTriage[],
+  level: RiskLevel | null,
+  date: string,
+): PatientWithLatestTriage[] {
+  if (!level) return list.filter((x) => x.latest?.riskLevel).slice(0, QUEUE_SIZE);
+  return list.filter((x) => x.latest?.riskLevel === level && x.latest.triagedAt.startsWith(date));
+}
+
 @Component({
   selector: 'app-home',
   imports: [RouterLink, ChartComponent, RiskBadge],
@@ -26,6 +46,7 @@ function countOf(summary: DashboardSummary, level: RiskLevel): number {
 export class Home {
   private readonly router = inject(Router);
   private readonly dashboardService = inject(DashboardService);
+  private readonly themeService = inject(ThemeService);
   readonly i18n = inject(I18nService);
   readonly t = this.i18n.t;
 
@@ -33,12 +54,19 @@ export class Home {
   readonly summary = signal<DashboardSummary | null>(null);
   readonly error = signal('');
 
-  // Priority queue: latest triage of each patient
-  readonly queue = signal<PatientWithLatestTriage[] | null>(null);
+  // Priority queue: latest triage of each patient (null while loading)
+  private readonly patients = signal<PatientWithLatestTriage[] | null>(null);
   readonly queueError = signal('');
 
+  /** Level picked on the donut (or in its legend); null = no filter. */
+  readonly selectedLevel = signal<RiskLevel | null>(null);
+  readonly queue = computed(() => {
+    const list = this.patients();
+    if (!list) return null;
+    return queueFor(list, this.selectedLevel(), this.summary()?.date ?? todayIso());
+  });
+
   readonly levels = RISK_LEVELS;
-  readonly gridOptions = GRID;
 
   constructor() {
     this.dashboardService.getSummary().subscribe({
@@ -46,7 +74,7 @@ export class Home {
       error: (err) => this.error.set(this.i18n.apiError(err, 'error.loadDashboard')),
     });
     this.dashboardService.getPatientsWithLatestTriage().subscribe({
-      next: (list) => this.queue.set(list.filter((x) => x.latest?.riskLevel).slice(0, 6)),
+      next: (list) => this.patients.set(list),
       error: (err) => this.queueError.set(this.i18n.apiError(err, 'error.loadQueue')),
     });
   }
@@ -66,6 +94,15 @@ export class Home {
     return RISK_COLOR[level];
   }
 
+  /** Click on a slice (or legend item): filter by that level; clicking it again removes the filter. */
+  toggleLevel(level: RiskLevel): void {
+    this.selectedLevel.update((current) => (current === level ? null : level));
+  }
+
+  showAll(): void {
+    this.selectedLevel.set(null);
+  }
+
   openPatient(id: number): void {
     this.router.navigate(['/patients', id]);
   }
@@ -81,19 +118,42 @@ export class Home {
   /** Level names in the current language (recomputed when EN | PT changes). */
   readonly labels = computed(() => RISK_LEVELS.map((l) => this.i18n.riskLabel(l)));
 
-  readonly donutChart: ApexChart = { ...CHART_BASE, type: 'donut', height: 280 };
+  // Theme-dependent options (recomputed when light / dark changes)
+  private readonly chartColors = computed(() => chartTheme(this.themeService.theme()));
+  readonly gridOptions = computed(() => this.chartColors().grid);
+  readonly tooltip = computed(() => this.chartColors().tooltip);
+  readonly donutStroke = computed(() => ({ colors: [this.chartColors().sliceBorder] }));
+
+  readonly donutChart = computed<ApexChart>(() => ({
+    ...this.chartColors().base,
+    type: 'donut',
+    height: 280,
+    events: {
+      // config.dataPointIndex is the position of the slice, in the same order as RISK_LEVELS.
+      dataPointSelection: (_event, _chart, options) => {
+        const level = RISK_LEVELS[options?.dataPointIndex ?? -1];
+        if (level) this.toggleLevel(level);
+      },
+    },
+  }));
   readonly donutSeries = computed<ApexNonAxisChartSeries>(() => this.values());
 
-  readonly barChart: ApexChart = { ...CHART_BASE, type: 'bar', height: 280 };
+  readonly barChart = computed<ApexChart>(() => ({ ...this.chartColors().base, type: 'bar', height: 280 }));
   /** Category labels, and only whole numbers on the value axis (no "0.5 triage"). */
   readonly barXaxis = computed<ApexXAxis>(() => ({
     categories: this.labels(),
     labels: { formatter: (value: string) => (Number.isInteger(Number(value)) ? value : '') },
   }));
+  /** Number inside each bar; empty bars show nothing instead of a loose "0". */
+  readonly barLabels = { enabled: true, formatter: (value: number) => (value ? String(value) : '') };
   readonly barSeries = computed<ApexAxisChartSeries>(() => [
     { name: this.t('home.barSeries'), data: this.values() },
   ]);
   readonly donutOptions = computed(() => ({
-    pie: { donut: { labels: { show: true, total: { show: true, label: this.t('home.donutTotal') } } } },
+    pie: {
+      // The selected level is shown in the list heading, so the slice does not need to pop out.
+      expandOnClick: false,
+      donut: { labels: { show: true, total: { show: true, label: this.t('home.donutTotal') } } },
+    },
   }));
 }

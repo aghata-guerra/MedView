@@ -35,7 +35,6 @@
           <th>{{ t('list.thRisk') }}</th>
           <th>{{ t('list.thReferral') }}</th>
           <th>{{ t('list.thLastTriage') }}</th>
-          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -59,15 +58,10 @@
               <td>–</td>
               <td>–</td>
             }
-            <td class="right">
-              <a class="btn small" [routerLink]="['/assessment', r.patient.id]" (click)="$event.stopPropagation()">
-                {{ t('list.assess') }}
-              </a>
-            </td>
           </tr>
         } @empty {
           <tr class="empty">
-            <td colspan="8">
+            <td colspan="7">
               {{ loading() ? t('common.loading') : all().length ? t('list.noMatch') : t('list.empty') }}
             </td>
           </tr>

@@ -48,6 +48,9 @@ export const pt: Record<TranslationKey, string> = {
   'shell.menuAria': 'Menu do médico',
   'shell.logout': 'Sair',
   'lang.aria': 'Idioma',
+  'theme.toggle': 'Tema escuro',
+  'theme.toDark': 'Mudar para o tema escuro',
+  'theme.toLight': 'Mudar para o tema claro',
 
   // Títulos da aba do navegador
   'title.login': 'Entrar',
@@ -108,6 +111,12 @@ export const pt: Record<TranslationKey, string> = {
   'home.queueTitle': 'Fila de prioridade',
   'home.queueEmpty': 'Nenhum paciente com triagem classificada ainda.',
   'home.queueNote': 'Pacientes ordenados pelo nível de risco da última triagem.',
+  'home.filterAria': 'Filtrar a lista de pacientes por nível de risco',
+  'home.filterHint': 'Clique numa fatia para ver quem foi triado hoje com esse nível.',
+  'home.queueFiltered': '{level} hoje',
+  'home.showAll': 'Mostrar todos',
+  'home.filterEmpty': 'Nenhum paciente tem a última triagem de hoje com {level}.',
+  'home.filterNote': 'Pacientes cuja última triagem foi feita hoje com este nível. O gráfico conta triagens, então o número dele pode ser maior se um paciente foi triado mais de uma vez.',
 
   // Lista de pacientes
   'list.title': 'Pacientes',
@@ -122,16 +131,16 @@ export const pt: Record<TranslationKey, string> = {
   'list.thReferral': 'Encaminhamento',
   'list.thLastTriage': 'Última triagem',
   'list.noTriage': 'Sem triagem',
-  'list.assess': 'Avaliar',
   'list.noMatch': 'Nenhum paciente com esses filtros.',
   'list.empty': 'Nenhum paciente cadastrado ainda.',
   'list.hint': 'Clique em um paciente para ver o histórico de triagens.',
 
   // Avaliação (escolher paciente)
   'assess.title': 'Nova avaliação de risco',
-  'assess.subtitle': 'Escolha o paciente que será avaliado agora.',
+  'assess.subtitle': 'Escolha um paciente para abrir a ficha.',
   'assess.noneFound': 'Nenhum paciente encontrado.',
   'assess.newPatient': 'Paciente novo? Cadastrar',
+  'assess.open': 'Abrir ficha',
 
   // Cadastro de paciente
   'pform.titleNew': 'Cadastrar paciente',
@@ -159,11 +168,16 @@ export const pt: Record<TranslationKey, string> = {
   'pform.stateRequired': 'Informe a UF.',
   'pform.saving': 'Salvando…',
   'pform.saveChanges': 'Salvar alterações',
-  'pform.createAndTriage': 'Cadastrar e iniciar triagem',
+  'pform.createAndTriage': 'Cadastrar paciente',
+  'pform.origin': 'Origem',
+  'pform.transferred': 'Transferido de outro hospital',
 
   // Histórico do paciente
-  'detail.bornOn': 'nascido(a) em {date}',
-  'detail.newAssessment': 'Nova avaliação',
+  'detail.updateRecord': 'Atualizar ficha',
+  'detail.age': 'Idade',
+  'detail.birthDate': 'Data de nascimento',
+  'detail.address': 'Endereço',
+  'detail.transferred': 'Transferido de outro hospital',
   'detail.edit': 'Editar',
   'detail.delete': 'Excluir',
   'detail.evolution': 'Evolução',

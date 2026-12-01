@@ -6,10 +6,11 @@ import { fieldErrors } from '../../core/api-error';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { Logo } from '../../shared/logo';
 import { LangSwitch } from '../../shared/lang-switch';
+import { ThemeToggle } from '../../shared/theme-toggle';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink, Logo, LangSwitch],
+  imports: [ReactiveFormsModule, RouterLink, Logo, LangSwitch, ThemeToggle],
   templateUrl: './register.html',
 })
 export class Register {
